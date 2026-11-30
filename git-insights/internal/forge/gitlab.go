@@ -172,6 +172,47 @@ func (gitLab) Description(url string) (string, error) {
 	return mr.Description, nil
 }
 
+func (gitLab) CommitMergeRequests(sha string) ([]MergeRequest, error) {
+	out, err := runCommand("glab", "api", "projects/:fullpath/repository/commits/"+sha+"/merge_requests")
+	if err != nil {
+		return nil, err
+	}
+	return parseGitLabCommitMRs(out)
+}
+
+// parseGitLabCommitMRs parses the REST list of merge requests of a commit.
+func parseGitLabCommitMRs(data []byte) ([]MergeRequest, error) {
+	var nodes []struct {
+		IID      int        `json:"iid"`
+		Title    string     `json:"title"`
+		WebURL   string     `json:"web_url"`
+		Draft    bool       `json:"draft"`
+		MergedAt *time.Time `json:"merged_at"`
+		Author   struct {
+			Name     string `json:"name"`
+			Username string `json:"username"`
+		} `json:"author"`
+	}
+	if err := json.Unmarshal(data, &nodes); err != nil {
+		return nil, fmt.Errorf("glab: parse merge requests: %w", err)
+	}
+	result := make([]MergeRequest, len(nodes))
+	for i, n := range nodes {
+		result[i] = MergeRequest{
+			Number: n.IID,
+			Ref:    "!" + strconv.Itoa(n.IID),
+			Title:  n.Title,
+			URL:    n.WebURL,
+			Draft:  n.Draft,
+			Author: Person{Name: n.Author.Name, Username: n.Author.Username},
+		}
+		if n.MergedAt != nil {
+			result[i].MergedAt = *n.MergedAt
+		}
+	}
+	return result, nil
+}
+
 // parseGitLabMRs parses paginated GraphQL output: one JSON document per page.
 func parseGitLabMRs(data []byte) ([]MergeRequest, error) {
 	var result []MergeRequest

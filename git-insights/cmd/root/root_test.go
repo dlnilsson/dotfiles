@@ -22,7 +22,7 @@ func TestRoot_RegistersCommands(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{"rank-contributors", "mrs", "approvals", "reviews", "unapproved", "author", "completion", "--directory"} {
+	for _, want := range []string{"rank-contributors", "mrs", "approvals", "reviews", "unapproved", "author", "find-mr", "completion", "--directory"} {
 		if !strings.Contains(out, want) {
 			t.Fatalf("help missing %q:\n%s", want, out)
 		}
@@ -43,6 +43,10 @@ func TestRoot_RejectsBadArguments(t *testing.T) {
 		{"reviews", "--csv", "--timeline"},
 		{"unapproved", "-5"},
 		{"mrs", "a", "b"},
+		{"find-mr"},
+		{"find-mr", "zzzzzzz"},
+		{"find-mr", "abc"},
+		{"find-mr", "a1b2c3d", "x"},
 		{"stray"},
 	}
 	for _, args := range cases {

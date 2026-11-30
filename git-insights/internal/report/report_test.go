@@ -20,6 +20,9 @@ type fakeForge struct {
 func (f *fakeForge) Project() (string, error)                         { return "group/repo", nil }
 func (f *fakeForge) OpenMergeRequests() ([]forge.MergeRequest, error) { return nil, nil }
 func (f *fakeForge) Description(string) (string, error)               { return "", nil }
+func (f *fakeForge) CommitMergeRequests(string) ([]forge.MergeRequest, error) {
+	return nil, nil
+}
 func (f *fakeForge) MergedMergeRequests(string) iter.Seq2[forge.MergeRequest, error] {
 	return func(yield func(forge.MergeRequest, error) bool) {
 		for _, mr := range f.merged {

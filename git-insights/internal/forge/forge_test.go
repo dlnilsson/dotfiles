@@ -85,3 +85,61 @@ func TestGitLabMRApprovers(t *testing.T) {
 		t.Errorf("err = %v", err)
 	}
 }
+
+func TestParseCommitMRs(t *testing.T) {
+	t.Parallel()
+
+	merged := time.Date(2026, 11, 3, 10, 0, 0, 0, time.UTC)
+	cases := []struct {
+		name  string
+		parse func([]byte) ([]MergeRequest, error)
+		input string
+		want  MergeRequest
+	}{
+		{
+			name:  "gitlab",
+			parse: parseGitLabCommitMRs,
+			input: `[{"iid":42,"title":"Fix","web_url":"https://gl/g/r/-/merge_requests/42","draft":true,
+				"merged_at":"2026-11-03T10:00:00Z","author":{"name":"Ann","username":"ann"}}]`,
+			want: MergeRequest{Number: 42, Ref: "!42", Title: "Fix", URL: "https://gl/g/r/-/merge_requests/42",
+				Draft: true, MergedAt: merged, Author: Person{Name: "Ann", Username: "ann"}},
+		},
+		{
+			name:  "github",
+			parse: parseGitHubPulls,
+			input: `[{"number":7,"title":"Add","html_url":"https://github.com/o/r/pull/7","draft":false,
+				"merged_at":"2026-11-03T10:00:00Z","user":{"login":"bob"}}]`,
+			want: MergeRequest{Number: 7, Ref: "#7", Title: "Add", URL: "https://github.com/o/r/pull/7",
+				MergedAt: merged, Author: Person{Username: "bob"}},
+		},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			t.Parallel()
+
+			got, err := c.parse([]byte(c.input))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(got) != 1 {
+				t.Fatalf("got %d merge requests, want 1", len(got))
+			}
+			g, w := got[0], c.want
+			if g.Number != w.Number || g.Ref != w.Ref || g.Title != w.Title || g.URL != w.URL ||
+				g.Draft != w.Draft || !g.MergedAt.Equal(w.MergedAt) || g.Author.Name != w.Author.Name ||
+				g.Author.Username != w.Author.Username {
+				t.Errorf("got %+v, want %+v", g, w)
+			}
+
+			if got, err := c.parse([]byte(`[{"merged_at":null}]`)); err != nil || !got[0].MergedAt.IsZero() {
+				t.Errorf("unmerged: got %+v, err %v", got, err)
+			}
+			if got, err := c.parse([]byte(`[]`)); err != nil || len(got) != 0 {
+				t.Errorf("empty: got %+v, err %v", got, err)
+			}
+			if _, err := c.parse([]byte(`{"message":"Not Found"}`)); err == nil {
+				t.Error("expected error for non-list response")
+			}
+		})
+	}
+}

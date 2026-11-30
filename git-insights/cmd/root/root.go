@@ -7,6 +7,7 @@ import (
 	"github.com/dlnilsson/dotfiles/git-insights/cmd/approvals"
 	"github.com/dlnilsson/dotfiles/git-insights/cmd/author"
 	"github.com/dlnilsson/dotfiles/git-insights/cmd/contributors"
+	"github.com/dlnilsson/dotfiles/git-insights/cmd/findmr"
 	"github.com/dlnilsson/dotfiles/git-insights/cmd/mrs"
 	"github.com/dlnilsson/dotfiles/git-insights/cmd/reviews"
 	"github.com/dlnilsson/dotfiles/git-insights/cmd/unapproved"
@@ -28,7 +29,7 @@ func New() *cobra.Command {
 directory. Without a subcommand it opens an interactive TUI.
 
 The merge request commands talk to the forge of the origin remote through its
-CLI (glab for GitLab).`,
+CLI (glab for GitLab, gh for GitHub).`,
 		PersistentPreRunE: func(*cobra.Command, []string) error {
 			if dir == "" {
 				return nil
@@ -47,6 +48,7 @@ CLI (glab for GitLab).`,
 		reviews.New(),
 		unapproved.New(),
 		author.New(),
+		findmr.New(),
 	)
 	return cmd
 }

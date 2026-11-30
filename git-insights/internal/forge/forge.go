@@ -1,4 +1,4 @@
-// Package forge abstracts code hosting services (GitLab, later GitHub) that
+// Package forge abstracts code hosting services (GitLab and GitHub) that
 // serve merge requests for the repository in the current directory.
 package forge
 
@@ -44,6 +44,8 @@ type Forge interface {
 	MergedMergeRequests(skipLabel string) iter.Seq2[MergeRequest, error]
 	// Description returns the markdown description of the merge request at url.
 	Description(url string) (string, error)
+	// CommitMergeRequests returns the merge requests that contain commit sha.
+	CommitMergeRequests(sha string) ([]MergeRequest, error)
 }
 
 // Detect picks the forge from the host of the origin remote of the
@@ -57,7 +59,7 @@ func Detect() (Forge, error) {
 		return nil, err
 	}
 	if remoteHost(strings.TrimSpace(string(output))) == "github.com" {
-		return nil, errors.New("GitHub is not supported yet")
+		return gitHub{}, nil
 	}
 	// Any other host is treated as GitLab, so self-hosted instances work.
 	return gitLab{}, nil
