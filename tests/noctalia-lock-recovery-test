@@ -1,0 +1,128 @@
+#!/usr/bin/python3
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+
+
+HELPER = Path(__file__).resolve().parents[1] / "bin/noctalia-lock-recovery"
+
+
+class RecoveryTest(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+        self.env = dict(os.environ, PATH=f"{self.root}:/usr/bin", HOME=temporary.name,
+                        RUNTIME_DIRECTORY=temporary.name, MAINPID=str(os.getpid()),
+                        XDG_SESSION_ID="graphical", HYPRLAND_INSTANCE_SIGNATURE="instance")
+        self.stub("loginctl", 'test "$1 $2 $3 $4 $5" = "show-session graphical -p LockedHint --value" && cat "$RUNTIME_DIRECTORY/hint"')
+        self.stub("noctalia", 'echo "unexpected IPC: $*" >&2; exit 1')
+        self.marker = self.root / "pending"
+
+    def stub(self, name, body):
+        script = self.root / name
+        script.write_text("#!/bin/sh\n" + body + "\n")
+        script.chmod(0o755)
+
+    def invoke(self, action, check=True):
+        return subprocess.run([HELPER, action], env=self.env, capture_output=True,
+                              text=True, timeout=10, check=check)
+
+    def capture(self, hint):
+        (self.root / "hint").write_text(hint)
+        self.invoke("capture")
+
+    def test_unlocked_start_skips_ipc_and_dead_pid(self):
+        self.capture("no")
+        del self.env["MAINPID"]
+        self.invoke("restore")
+        self.assertFalse(self.marker.exists())
+
+    def test_unknown_hint_fails_before_starting(self):
+        result = self.invoke("capture", check=False)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("LockedHint", result.stderr)
+        self.assertFalse(self.marker.exists())
+
+    def test_pending_survives_restart_and_expires_with_compositor(self):
+        self.capture("yes")
+        self.capture("no")
+        self.assertTrue(self.marker.exists())
+        self.env["HYPRLAND_INSTANCE_SIGNATURE"] = "new-instance"
+        self.capture("no")
+        self.assertFalse(self.marker.exists())
+
+    def test_service_gets_only_widget_exports(self):
+        (self.root / ".secrets").write_text(
+            'export EF_URL="test value"\nexport EF_KEY=abc$1\\xyz\nexport OTHER=private\n')
+        self.capture("no")
+        env_file = self.root / "widget.env"
+        self.assertEqual(env_file.read_text(), 'EF_URL="test value"\nEF_KEY="abc$1\\\\xyz"\n')
+        self.assertEqual(env_file.stat().st_mode & 0o777, 0o600)
+
+    def test_manual_recovery_uses_service_and_confirms_lock(self):
+        self.stub("hyprctl", """
+            case "$1" in
+                eval) exit 0 ;;
+                dispatch) touch "$RUNTIME_DIRECTORY/woke" ;;
+                *) exit 1 ;;
+            esac""")
+        self.stub("systemctl", """
+            case "$*" in
+                "--user start noctalia.service") test -f "$RUNTIME_DIRECTORY/woke" ;;
+                "--user show -p MainPID --value noctalia.service") echo "$MAINPID" ;;
+                *) exit 1 ;;
+            esac""")
+        self.stub("noctalia", """
+            case "$*" in
+                "msg status")
+                    if [ -f "$RUNTIME_DIRECTORY/locked" ]; then echo '{"locked":true}'; else echo '{"locked":false}'; fi ;;
+                "msg session lock") touch "$RUNTIME_DIRECTORY/locked" ;;
+                *) exit 1 ;;
+            esac""")
+        self.invoke("manual")
+        self.assertTrue((self.root / "locked").exists())
+
+    def test_manual_recovery_reports_start_limit(self):
+        self.stub("hyprctl", "exit 0")
+        self.stub("systemctl", "exit 1")
+        result = self.invoke("manual", check=False)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("reset-failed noctalia.service", result.stderr)
+
+    def test_retries_unready_ipc_and_rejected_lock_until_confirmed(self):
+        self.capture("yes")
+        self.stub("noctalia", """
+            cd "$RUNTIME_DIRECTORY" || exit 1
+            case "$*" in
+                "msg status")
+                    if [ ! -f ready ]; then touch ready; exit 1; fi
+                    if [ -f accepted ]; then echo '{"locked":true}'; else echo '{"locked":false}'; fi ;;
+                "msg session lock")
+                    if [ ! -f rejected ]; then touch rejected; exit 1; fi
+                    touch accepted ;;
+                *) exit 1 ;;
+            esac""")
+        self.invoke("restore")
+        self.assertTrue((self.root / "accepted").exists())
+        self.assertFalse(self.marker.exists())
+
+    def test_second_crash_leaves_pending_for_next_process(self):
+        self.capture("yes")
+        with subprocess.Popen(["sleep", "30"]) as first:
+            self.env["MAINPID"] = str(first.pid)
+            self.stub("noctalia", 'kill "$MAINPID"; exit 1')
+            result = self.invoke("restore", check=False)
+            self.assertNotEqual(result.returncode, 0)
+        self.assertTrue(self.marker.exists())
+        self.env["MAINPID"] = str(os.getpid())
+        self.stub("noctalia", """test "$*" = "msg status" && echo '{"locked":true}'""")
+        self.capture("no")
+        self.invoke("restore")
+        self.assertFalse(self.marker.exists())
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

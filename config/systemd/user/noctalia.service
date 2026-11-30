@@ -1,0 +1,19 @@
+[Unit]
+Description=Noctalia desktop shell and lockscreen
+PartOf=hyprland-session.target
+StartLimitIntervalSec=60s
+StartLimitBurst=6
+
+[Service]
+Type=notify
+Slice=session.slice
+RuntimeDirectory=noctalia-recovery
+RuntimeDirectoryMode=0700
+RuntimeDirectoryPreserve=restart
+EnvironmentFile=-%t/noctalia-recovery/widget.env
+ExecStartPre=%h/.dotfiles/bin/noctalia-lock-recovery capture
+ExecStart=/usr/bin/noctalia
+ExecStartPost=%h/.dotfiles/bin/noctalia-lock-recovery restore
+TimeoutStartSec=infinity
+Restart=always
+RestartSec=200ms

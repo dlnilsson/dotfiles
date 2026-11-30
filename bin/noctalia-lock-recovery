@@ -1,0 +1,147 @@
+#!/usr/bin/python3
+"""Remember a locked session across Noctalia service restarts."""
+
+import argparse
+import json
+import os
+from pathlib import Path
+import re
+import select
+import subprocess
+import sys
+import time
+
+
+def query(*args):
+    try:
+        result = subprocess.run(args, capture_output=True, timeout=2, check=False)
+    except subprocess.TimeoutExpired:
+        return None
+    if result.returncode == 0:
+        return result.stdout.strip()
+    return None
+
+
+def widget_environment(directory):
+    # Match the EF_* exports that load_env() gives compositor-launched widgets.
+    try:
+        lines = (Path.home() / ".secrets").read_text(errors="replace").splitlines()
+    except FileNotFoundError:
+        lines = []
+    except OSError as error:
+        print(f"Widget settings unavailable: {error}", file=sys.stderr)
+        lines = []
+    values = []
+    for line in lines:
+        match = re.fullmatch(r"""\s*export\s+(EF_\w+)=["']?(.*?)["']?\s*""", line)
+        if match:
+            value = match[2].replace("\\", "\\\\").replace('"', '\\"')
+            values.append(f'{match[1]}="{value}"\n')
+    temporary = directory / "widget.env.new"
+    temporary.write_text("".join(values))
+    temporary.replace(directory / "widget.env")
+
+
+def capture(marker, session, identity):
+    widget_environment(marker.parent)
+    if marker.exists():
+        if marker.read_text() == identity:
+            print("Continuing pending lock recovery", flush=True)
+            return 0
+        marker.unlink()
+
+    for attempt in range(3):
+        hint = query("loginctl", "show-session", session, "-p", "LockedHint", "--value")
+        if hint == b"no":
+            return 0
+        if hint == b"yes":
+            temporary = marker.with_suffix(".new")
+            temporary.write_text(identity)
+            temporary.replace(marker)
+            print("LockedHint=yes before Noctalia start", flush=True)
+            return 0
+        if attempt < 2:
+            time.sleep(0.1)
+    sys.exit(f"Could not read LockedHint for session {session}")
+
+
+def lock_status():
+    raw = query("noctalia", "msg", "status")
+    if raw:
+        try:
+            status = json.loads(raw)
+        except ValueError:
+            return None
+        if isinstance(status, dict) and isinstance(status.get("locked"), bool):
+            return status["locked"]
+    return None
+
+
+def wait_for_lock(pid):
+    # A pidfd also wakes for a zombie and cannot follow a reused PID.
+    pidfd = os.pidfd_open(pid)
+    try:
+        dead = select.poll()
+        dead.register(pidfd, select.POLLIN)
+        delay = 0.1
+        next_request = 0
+        reported_delay = False
+        print("Waiting for Noctalia to restore the lock", flush=True)
+        while not dead.poll(0):
+            locked = lock_status()
+            if locked is True and not dead.poll(0):
+                print("Noctalia confirmed the lock", flush=True)
+                return 0
+            if locked is False and time.monotonic() >= next_request:
+                if query("noctalia", "msg", "session", "lock") is not None:
+                    next_request = time.monotonic() + 2
+                elif not reported_delay:
+                    print("Lock request failed, retrying", flush=True)
+                    reported_delay = True
+            elif locked is None and not reported_delay:
+                print("Noctalia IPC unavailable, retrying", flush=True)
+                reported_delay = True
+            if dead.poll(round(delay * 1000)):
+                break
+            delay = min(delay * 2, 1)
+        sys.exit("Noctalia exited during lock recovery")
+    finally:
+        os.close(pidfd)
+
+
+def manual_recovery():
+    subprocess.run(["hyprctl", "eval", "hl.config({misc={allow_session_lock_restore=true}})"],
+                   check=True)
+    subprocess.run(["hyprctl", "dispatch", 'hl.dsp.dpms({action="enable"})'], check=True)
+    if subprocess.run(["systemctl", "--user", "start", "noctalia.service"]).returncode:
+        sys.exit("Check journalctl --user -u noctalia.service. After a start-limit failure, "
+                 "run systemctl --user reset-failed noctalia.service and retry.")
+    pid = query("systemctl", "--user", "show", "-p", "MainPID", "--value", "noctalia.service")
+    if not pid or not pid.isdigit() or int(pid) == 0:
+        sys.exit("Noctalia has no running main process")
+    return wait_for_lock(int(pid))
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("action", choices=("capture", "restore", "manual"))
+    action = parser.parse_args().action
+    os.umask(0o077)
+    try:
+        if action == "manual":
+            sys.exit(manual_recovery())
+        marker = Path(os.environ["RUNTIME_DIRECTORY"]) / "pending"
+        session = os.environ["XDG_SESSION_ID"]
+        instance = os.environ["HYPRLAND_INSTANCE_SIGNATURE"]
+        if not session or not instance:
+            sys.exit("Missing graphical session or Hyprland instance")
+        identity = f"{session}\n{instance}\n"
+        if action == "capture":
+            sys.exit(capture(marker, session, identity))
+        # systemd has loaded the widget settings into the main process.
+        (marker.parent / "widget.env").unlink(missing_ok=True)
+        if marker.exists() and marker.read_text() == identity:
+            wait_for_lock(int(os.environ["MAINPID"]))
+            marker.unlink()
+    except (OSError, KeyError, subprocess.CalledProcessError) as error:
+        sys.exit(f"Lock recovery failed: {error}")

@@ -35,13 +35,17 @@ load_env()
 hl.on("hyprland.start", function()
     load_env()
     -- hl.exec_cmd("pkill waybar; waybar &")
-    hl.exec_cmd("/home/dln/.dotfiles/bin/noctalia-supervise")
+    hl.exec_cmd("dbus-update-activation-environment --systemd"
+        .. " WAYLAND_DISPLAY DISPLAY HYPRLAND_INSTANCE_SIGNATURE XDG_SESSION_ID PATH"
+        .. " XDG_CURRENT_DESKTOP XDG_SESSION_DESKTOP XDG_SESSION_TYPE XCURSOR_SIZE HYPRCURSOR_SIZE"
+        .. " GDK_BACKEND QT_QPA_PLATFORM QT_QPA_PLATFORMTHEME CLUTTER_BACKEND GTK_THEME"
+        .. " SDL_VIDEODRIVER MOZ_ENABLE_WAYLAND ELECTRON_OZONE_PLATFORM_HINT OZONE_PLATFORM"
+        .. " && systemctl --user start --no-block noctalia.service")
     hl.exec_cmd("blueman-applet")
     hl.exec_cmd("flameshot")
     hl.exec_cmd("hyprpm reload --notify")
     hl.exec_cmd("iwgtk --indicators")
     hl.exec_cmd("caffeine start")
-    hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP HYPRLAND_INSTANCE_SIGNATURE DISPLAY")
     hl.exec_cmd([[gsettings set org.gnome.desktop.interface gtk-theme "Nordic"]])
     hl.exec_cmd([[gsettings set org.gnome.desktop.interface color-scheme "prefer-dark"]])
 end)
