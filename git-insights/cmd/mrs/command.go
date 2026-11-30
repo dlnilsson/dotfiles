@@ -10,8 +10,9 @@ import (
 func New() *cobra.Command {
 	var opts appmrs.Options
 	cmd := &cobra.Command{
-		Use:   "mrs [team]",
-		Short: "List open merge requests, optionally for one team",
+		Use:     "mrs [team]",
+		Aliases: []string{"prs"},
+		Short:   "List open merge requests, optionally for one team",
 		Long: `List open merge requests, optionally only those authored by members of team.
 
 With --dmenu it picks with a noctalia dmenu, on a terminal with fzf it picks

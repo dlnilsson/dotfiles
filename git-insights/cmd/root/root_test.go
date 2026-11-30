@@ -55,3 +55,15 @@ func TestRoot_RejectsBadArguments(t *testing.T) {
 		}
 	}
 }
+
+func TestRoot_GitHubAliases(t *testing.T) {
+	for alias, name := range map[string]string{"find-pr": "find-mr", "prs": "mrs"} {
+		out, err := execute(t, alias, "--help")
+		if err != nil {
+			t.Fatalf("%s: %v", alias, err)
+		}
+		if want := name + ", " + alias; !strings.Contains(out, want) {
+			t.Fatalf("%s: help missing aliases %q:\n%s", alias, want, out)
+		}
+	}
+}

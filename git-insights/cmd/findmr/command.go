@@ -14,8 +14,9 @@ var shaPattern = regexp.MustCompile(`^[[:xdigit:]]{7,40}$`)
 // New creates the find-mr command.
 func New() *cobra.Command {
 	return &cobra.Command{
-		Use:   "find-mr <commit-sha>",
-		Short: "List merge requests that contain a commit",
+		Use:     "find-mr <commit-sha>",
+		Aliases: []string{"find-pr"},
+		Short:   "List merge requests that contain a commit",
 		Long: `List the merge requests (GitLab) or pull requests (GitHub) that contain
 commit-sha, one "ref<TAB>title<TAB>url" line each.`,
 		Args: func(cmd *cobra.Command, args []string) error {
