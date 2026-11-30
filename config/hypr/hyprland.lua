@@ -873,7 +873,24 @@ hl.bind(mainMod .. " + TAB", hl.dsp.exec_cmd(
     "tmux new-session -A -s quick-access"
 ))
 
-hl.bind(mainMod .. " + B",            hl.dsp.window.float({ action = "toggle" }))
+hl.bind(mainMod .. " + B", function()
+    local w = hl.get_active_window()
+    if not w then return end
+
+    if w.floating then
+        hl.dispatch(hl.dsp.window.float({ action = "unset", window = w }))
+    else
+        hl.dispatch(hl.dsp.window.float({ action = "set", window = w }))
+        -- largest 16:9 box that fits in 90% of the monitor's logical size
+        local m = w.monitor or hl.get_active_monitor()
+        local max_x = m.width / m.scale * 0.9
+        local max_y = m.height / m.scale * 0.9
+        local y = math.floor(math.min(max_y, max_x * 9 / 16))
+        local x = math.floor(y * 16 / 9)
+        hl.dispatch(hl.dsp.window.resize({ x = x, y = y, window = w }))
+        hl.dispatch(hl.dsp.window.center({ window = w }))
+    end
+end)
 hl.bind(mainMod .. " + F",            hl.dsp.window.fullscreen())
 
 hl.bind("ALT + TAB",                  hl.dsp.exec_cmd("noctalia msg window-switcher"))
