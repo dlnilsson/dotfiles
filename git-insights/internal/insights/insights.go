@@ -2,9 +2,11 @@
 package insights
 
 import (
+	"context"
 	"errors"
 
 	tea "github.com/charmbracelet/bubbletea"
+	"github.com/dlnilsson/dotfiles/git-insights/internal/contributors"
 )
 
 // Run shows the TUI for the repository in the current directory. Selecting a
@@ -14,6 +16,11 @@ func Run() error {
 		return errors.New("not a git repository")
 	}
 
-	_, err := tea.NewProgram(newModel(), tea.WithAltScreen()).Run()
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	var program *tea.Program
+	m := newModel(ctx, func(p contributors.Progress) { program.Send(p) })
+	program = tea.NewProgram(m, tea.WithAltScreen())
+	_, err := program.Run()
 	return err
 }

@@ -6,6 +6,8 @@ import (
 	"strings"
 
 	"github.com/charmbracelet/lipgloss"
+	"github.com/charmbracelet/x/ansi"
+	"github.com/dlnilsson/dotfiles/git-insights/internal/contributors"
 )
 
 const barChar = "▇"
@@ -14,6 +16,8 @@ var (
 	titleStyle        = lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("15"))
 	activeTabStyle    = lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("15")).Background(lipgloss.Color("62"))
 	inactiveTabStyle  = lipgloss.NewStyle().Foreground(lipgloss.Color("245"))
+	insertionStyle    = lipgloss.NewStyle().Foreground(lipgloss.Color("2"))
+	deletionStyle     = lipgloss.NewStyle().Foreground(lipgloss.Color("1"))
 	barStyle          = lipgloss.NewStyle().Foreground(lipgloss.Color("62"))
 	labelStyle        = lipgloss.NewStyle().Foreground(lipgloss.Color("252"))
 	countStyle        = lipgloss.NewStyle().Foreground(lipgloss.Color("245"))
@@ -147,6 +151,47 @@ func renderAuthors(authors []Author, width int) string {
 		entries = append(entries, barChartEntry{Label: a.Name, Value: a.Count})
 	}
 	return renderBarChart(entries, width)
+}
+
+// renderAuthorDiffs shows exact counts alongside a Git-style diffstat for each author.
+func renderAuthorDiffs(authors []contributors.Contribution, width int) string {
+	if len(authors) == 0 {
+		return emptyStyle.Render("  No data found")
+	}
+
+	var nameWidth, maxAdded, maxDeleted, maxTotal int
+	for _, c := range authors {
+		nameWidth = max(nameWidth, lipgloss.Width(c.Author))
+		maxAdded = max(maxAdded, c.Insertions)
+		maxDeleted = max(maxDeleted, c.Deletions)
+		maxTotal = max(maxTotal, c.Total())
+	}
+	addWidth := 1 + len(strconv.Itoa(maxAdded))
+	delWidth := 1 + len(strconv.Itoa(maxDeleted))
+	nameWidth = max(1, min(nameWidth, 40, width-addWidth-delWidth-6))
+	barWidth := width - nameWidth - addWidth - delWidth - 7
+	segment := func(mark string, lines int) string {
+		if lines == 0 {
+			return ""
+		}
+		length := max(1, lines*min(barWidth, maxTotal)/maxTotal)
+		return strings.Repeat(mark, length)
+	}
+
+	var out strings.Builder
+	for _, c := range authors {
+		name := ansi.Truncate(c.Author, nameWidth, "…")
+		added := fmt.Sprintf("%*s", addWidth, "+"+strconv.Itoa(c.Insertions))
+		deleted := fmt.Sprintf("%*s", delWidth, "-"+strconv.Itoa(c.Deletions))
+		fmt.Fprintf(&out, "  %s  %s %s", labelStyle.Width(nameWidth).Render(name),
+			insertionStyle.Render(added), deletionStyle.Render(deleted))
+		if barWidth >= 2 && c.Total() > 0 {
+			out.WriteString("  " + insertionStyle.Render(segment("+", c.Insertions)) +
+				deletionStyle.Render(segment("-", c.Deletions)))
+		}
+		out.WriteByte('\n')
+	}
+	return out.String()
 }
 
 // renderChurn renders the file churn tab.

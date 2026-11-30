@@ -5,6 +5,7 @@ import (
 	"os"
 
 	"github.com/dlnilsson/dotfiles/git-insights/cmd/approvals"
+	"github.com/dlnilsson/dotfiles/git-insights/cmd/contributors"
 	"github.com/dlnilsson/dotfiles/git-insights/cmd/mrs"
 	"github.com/dlnilsson/dotfiles/git-insights/cmd/reviews"
 	"github.com/dlnilsson/dotfiles/git-insights/cmd/unapproved"
@@ -39,6 +40,7 @@ CLI (glab for GitLab).`,
 	}
 	cmd.PersistentFlags().StringVarP(&dir, "directory", "C", "", "run as if started in `dir`")
 	cmd.AddCommand(
+		contributors.New(),
 		mrs.New(),
 		approvals.New(),
 		reviews.New(),

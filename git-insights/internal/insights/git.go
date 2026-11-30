@@ -29,7 +29,7 @@ type FirefightEntry struct {
 	Subject string
 }
 
-// Author represents a contributor and their commit count.
+// Author represents a contributor and the count for the selected metric.
 type Author struct {
 	Name  string
 	Count int
