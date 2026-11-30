@@ -5,6 +5,7 @@ import (
 	"os"
 
 	"github.com/dlnilsson/dotfiles/git-insights/cmd/approvals"
+	"github.com/dlnilsson/dotfiles/git-insights/cmd/author"
 	"github.com/dlnilsson/dotfiles/git-insights/cmd/contributors"
 	"github.com/dlnilsson/dotfiles/git-insights/cmd/mrs"
 	"github.com/dlnilsson/dotfiles/git-insights/cmd/reviews"
@@ -45,6 +46,7 @@ CLI (glab for GitLab).`,
 		approvals.New(),
 		reviews.New(),
 		unapproved.New(),
+		author.New(),
 	)
 	return cmd
 }

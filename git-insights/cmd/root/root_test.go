@@ -22,7 +22,7 @@ func TestRoot_RegistersCommands(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{"rank-contributors", "mrs", "approvals", "reviews", "unapproved", "completion", "--directory"} {
+	for _, want := range []string{"rank-contributors", "mrs", "approvals", "reviews", "unapproved", "author", "completion", "--directory"} {
 		if !strings.Contains(out, want) {
 			t.Fatalf("help missing %q:\n%s", want, out)
 		}
