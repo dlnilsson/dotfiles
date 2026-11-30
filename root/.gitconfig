@@ -102,6 +102,17 @@
     start-folded = false
     # use H to bind features, views, and commands to hotkeys
     view = ignore-whitespace {command} -w
+    # TUI: difftastic toggled with `*`. Feature keys and renderer features
+    # replace the defaults, so the other defaults are listed again here.
+    difftastic-command = difft
+    feature-key = difftastic *
+    feature-key = side-by-side S
+    feature-key = line-numbers L
+    diff-renderer-features = side-by-side
+    diff-renderer-features = line-numbers
+    diff-renderer-features = plus-minus-markers
+    diff-renderer-features = difftastic
+    diff-renderer-features = *
 
 [delta "line-numbers"]
 	line-numbers = true
