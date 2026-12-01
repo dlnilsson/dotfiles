@@ -449,7 +449,6 @@ placement_height = 1440.0
 
 [lockscreen_widgets.widget."lockscreen-battery@DP-1".settings]
 background = false
-shadow = true
 
 [lockscreen_widgets.widget."lockscreen-battery@DP-2"]
 type = "dln/status:battery-lock"
@@ -463,7 +462,6 @@ placement_height = 1440.0
 
 [lockscreen_widgets.widget."lockscreen-battery@DP-2".settings]
 background = false
-shadow = true
 
 [lockscreen_widgets.widget."lockscreen-battery@eDP-1"]
 type = "dln/status:battery-lock"
@@ -477,7 +475,6 @@ placement_height = 1200.0
 
 [lockscreen_widgets.widget."lockscreen-battery@eDP-1".settings]
 background = false
-shadow = true
 
 [lockscreen_widgets.widget."lockscreen-battery@FALLBACK"]
 type = "dln/status:battery-lock"
@@ -491,7 +488,6 @@ placement_height = 1080.0
 
 [lockscreen_widgets.widget."lockscreen-battery@FALLBACK".settings]
 background = false
-shadow = true
 
 [hooks]
 battery_discharging = "~/.dotfiles/bin/power_saver true && notify-send --app-name=ac-notify --icon=battery-symbolic --expire-time=3000 --transient 'Power' 'Charger disconnected'"
