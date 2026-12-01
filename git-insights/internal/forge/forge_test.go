@@ -35,6 +35,7 @@ func TestParseGitLabMRs(t *testing.T) {
 	{"data":{"project":{"mergeRequests":{"nodes":[
 		{"title":"B","webUrl":"u2","draft":false,
 		 "author":{"name":"Bob","username":"bob","publicEmail":""},
+		 "reviewers":{"nodes":[{"name":"Cid","username":"cid"}]},
 		 "approvedBy":{"nodes":[{"username":"ann"}]}}
 	]}}}}`
 
@@ -46,7 +47,8 @@ func TestParseGitLabMRs(t *testing.T) {
 		{Title: "A", URL: "u1", Draft: true, Approved: false,
 			Author: Person{Name: "Ann", Username: "ann", Emails: []string{"ann@x.com"}}},
 		{Title: "B", URL: "u2", Approved: true,
-			Author: Person{Name: "Bob", Username: "bob"}},
+			Author:    Person{Name: "Bob", Username: "bob"},
+			Reviewers: []Person{{Name: "Cid", Username: "cid"}}},
 	}
 	if len(got) != len(want) {
 		t.Fatalf("got %d merge requests, want %d", len(got), len(want))
@@ -55,7 +57,8 @@ func TestParseGitLabMRs(t *testing.T) {
 		g, w := got[i], want[i]
 		if g.Title != w.Title || g.URL != w.URL || g.Draft != w.Draft || g.Approved != w.Approved ||
 			g.Author.Name != w.Author.Name || g.Author.Username != w.Author.Username ||
-			!slices.Equal(g.Author.Emails, w.Author.Emails) {
+			!slices.Equal(g.Author.Emails, w.Author.Emails) ||
+			!slices.EqualFunc(g.Reviewers, w.Reviewers, func(a, b Person) bool { return a.Name == b.Name && a.Username == b.Username }) {
 			t.Errorf("merge request %d = %+v, want %+v", i, g, w)
 		}
 	}

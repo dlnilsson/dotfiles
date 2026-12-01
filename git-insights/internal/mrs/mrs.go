@@ -13,6 +13,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/charmbracelet/x/ansi"
 	"github.com/dlnilsson/dotfiles/git-insights/internal/forge"
 	"github.com/dlnilsson/dotfiles/git-insights/internal/report"
 	"github.com/dlnilsson/dotfiles/git-insights/internal/teams"
@@ -85,13 +86,14 @@ func Run(out io.Writer, opts Options) error {
 	case useFzf:
 		return fzf(team, rows)
 	default:
-		fmt.Fprintln(out, "AUTHOR\tMR TITLE\tURL")
+		fmt.Fprintln(out, "AUTHOR\tREVIEWER\tMR TITLE\tURL")
 		printRows(out, rows)
 		return nil
 	}
 }
 
-// ListRows prints TSV rows for team (all when empty), without a header.
+// ListRows prints padded TSV rows for team (all when empty), without a
+// header, for fzf to reload.
 func ListRows(out io.Writer, team string) error {
 	path, err := teams.File()
 	if err != nil {
@@ -105,7 +107,7 @@ func ListRows(out io.Writer, team string) error {
 	if err != nil {
 		return err
 	}
-	printRows(out, rows)
+	printRows(out, padRows(rows))
 	return nil
 }
 
@@ -125,13 +127,31 @@ func Describe(out io.Writer, url string) error {
 
 // row is one line in the merge request list.
 type row struct {
-	Author string
-	Title  string // with draft/approved markers
-	URL    string
+	Author   string
+	Reviewer string // comma-separated, "-" when none
+	Title    string // with draft/approved markers
+	URL      string
 }
 
 func (r row) tsv() string {
-	return r.Author + "\t" + r.Title + "\t" + r.URL
+	return r.Author + "\t" + r.Reviewer + "\t" + r.Title + "\t" + r.URL
+}
+
+// padRows pads the author and reviewer columns to their widest value, so
+// fzf shows aligned columns.
+func padRows(rows []row) []row {
+	var authorW, reviewerW int
+	for _, r := range rows {
+		authorW = max(authorW, ansi.StringWidth(r.Author))
+		reviewerW = max(reviewerW, ansi.StringWidth(r.Reviewer))
+	}
+	padded := make([]row, len(rows))
+	for i, r := range rows {
+		r.Author += strings.Repeat(" ", authorW-ansi.StringWidth(r.Author))
+		r.Reviewer += strings.Repeat(" ", reviewerW-ansi.StringWidth(r.Reviewer))
+		padded[i] = r
+	}
+	return padded
 }
 
 func printRows(out io.Writer, rows []row) {
@@ -179,6 +199,11 @@ func buildRows(mrs []forge.MergeRequest, all teams.Teams, team string) []row {
 	rows := make([]row, 0, len(kept))
 	for _, mr := range kept {
 		author := cmp.Or(mr.Author.Name, mr.Author.Username, "Unknown")
+		reviewers := make([]string, 0, len(mr.Reviewers))
+		for _, a := range mr.Reviewers {
+			reviewers = append(reviewers, cmp.Or(a.Name, a.Username))
+		}
+		reviewer := cmp.Or(strings.Join(reviewers, ", "), "-")
 		title := mr.Title
 		if mr.Approved {
 			title = "✅ " + title
@@ -186,7 +211,7 @@ func buildRows(mrs []forge.MergeRequest, all teams.Teams, team string) []row {
 		if mr.Draft {
 			title = "📝 " + title
 		}
-		rows = append(rows, row{Author: author, Title: title, URL: mr.URL})
+		rows = append(rows, row{Author: author, Reviewer: reviewer, Title: title, URL: mr.URL})
 	}
 	return rows
 }
@@ -194,7 +219,7 @@ func buildRows(mrs []forge.MergeRequest, all teams.Teams, team string) []row {
 func dmenu(team string, rows []row) error {
 	labels := make([]string, len(rows))
 	for i, r := range rows {
-		labels[i] = fmt.Sprintf("%d. %s  %s", i+1, r.Author, r.Title)
+		labels[i] = fmt.Sprintf("%d. %s  %s  %s", i+1, r.Author, r.Reviewer, r.Title)
 	}
 	selected, err := pick("noctalia", []string{"dmenu", "-p", team + ": Open MR"}, labels)
 	if err != nil || selected == "" {
@@ -213,18 +238,18 @@ func fzf(team string, rows []row) error {
 		return err
 	}
 	lines := make([]string, len(rows))
-	for i, r := range rows {
+	for i, r := range padRows(rows) {
 		lines[i] = r.tsv()
 	}
 	_, err = pick("fzf", []string{
 		"--delimiter=\t",
-		"--with-nth=1,2",
+		"--with-nth=1,2,3",
 		"--track",
-		"--id-nth=3",
-		"--header=AUTHOR  MR TITLE (Enter: open, Ctrl-C: exit)",
-		`--preview="$GIT_INSIGHTS_BIN" mrs describe {3} | glow -s dark -w "$FZF_PREVIEW_COLUMNS" -`,
+		"--id-nth=4",
+		"--header=AUTHOR  REVIEWER  MR TITLE (Enter: open, Ctrl-C: exit)",
+		`--preview="$GIT_INSIGHTS_BIN" mrs describe {4} | glow -s dark -w "$FZF_PREVIEW_COLUMNS" -`,
 		"--preview-window=right,50%,wrap",
-		`--bind=enter:execute-silent("$GIT_INSIGHTS_BIN" mrs open-url {3}),esc:ignore,ctrl-g:ignore,ctrl-c:abort`,
+		`--bind=enter:execute-silent("$GIT_INSIGHTS_BIN" mrs open-url {4}),esc:ignore,ctrl-g:ignore,ctrl-c:abort`,
 		`--bind=every(60):reload-sync("$GIT_INSIGHTS_BIN" mrs list-rows "$GIT_INSIGHTS_TEAM")`,
 		"--prompt=" + team + "> ",
 	}, lines, "GIT_INSIGHTS_BIN="+self, "GIT_INSIGHTS_TEAM="+team)

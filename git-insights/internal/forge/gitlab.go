@@ -18,6 +18,7 @@ const gitLabMRFields = `
       nodes {
         iid title webUrl draft mergedAt
         author { name username publicEmail }
+        reviewers { nodes { name username } }
         approvedBy { nodes { username } }
       }
       pageInfo { hasNextPage endCursor }`
@@ -54,6 +55,12 @@ type gitLabMRNode struct {
 		Username    string `json:"username"`
 		PublicEmail string `json:"publicEmail"`
 	} `json:"author"`
+	Reviewers struct {
+		Nodes []struct {
+			Name     string `json:"name"`
+			Username string `json:"username"`
+		} `json:"nodes"`
+	} `json:"reviewers"`
 	ApprovedBy struct {
 		Nodes []struct {
 			Username string `json:"username"`
@@ -261,6 +268,9 @@ func (n gitLabMRNode) toMergeRequest() MergeRequest {
 	}
 	if n.Author.PublicEmail != "" {
 		mr.Author.Emails = []string{n.Author.PublicEmail}
+	}
+	for _, a := range n.Reviewers.Nodes {
+		mr.Reviewers = append(mr.Reviewers, Person{Name: a.Name, Username: a.Username})
 	}
 	for _, a := range n.ApprovedBy.Nodes {
 		mr.Approvers = append(mr.Approvers, a.Username)

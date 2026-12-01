@@ -12,7 +12,7 @@ import (
 	"time"
 )
 
-// Person is the author of a merge request.
+// Person is the author or a reviewer of a merge request.
 type Person struct {
 	Name     string
 	Username string
@@ -30,6 +30,7 @@ type MergeRequest struct {
 	Approved  bool     // approved by someone other than the author
 	Approvers []string // usernames, the author included if they self-approved
 	Author    Person
+	Reviewers []Person
 }
 
 // Forge is a code hosting service that serves merge requests for the
