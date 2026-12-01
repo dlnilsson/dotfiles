@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+shopt -s nullglob
+
+patches=(*.patch)
+if ((${#patches[@]} == 0)); then
+	echo "review-patch: no *.patch files in $PWD" >&2
+	exit 1
+fi
+
+for f in "${patches[@]}"; do
+	sed -n '/^--- a\//,$p' "$f" | sed -E 's#^--- a/(.*)$#diff --git a/\1 b/\1\n--- a/\1#'
+done | delta tui
