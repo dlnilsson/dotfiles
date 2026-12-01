@@ -728,6 +728,13 @@ hl.window_rule({
 })
 
 hl.window_rule({
+    name  = "little-zen",
+    match = { class = "^(zen)$", initial_title = "^(Little Zen)$" },
+    float  = true,
+    center = true,
+})
+
+hl.window_rule({
     name  = "firefox-about",
     match = { class = "^(zen|firefox)$", title = "^About Mozilla Firefox\\b" },
     float  = true,
