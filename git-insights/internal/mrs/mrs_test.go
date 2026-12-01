@@ -26,10 +26,10 @@ func TestBuildRows(t *testing.T) {
 		all = append(all, r.tsv())
 	}
 	want := []string{
-		"Unknown\t-\ty\tu4",
+		"Unknown\t∅\ty\tu4",
 		"ann\tCid, dan\tx\tu3",
-		"Bob\t-\t📝 ✅ Alpha\tu2",
-		"bob\t-\tzeta\tu1",
+		"Bob\t∅\t📝 ✅ Alpha\tu2",
+		"bob\t∅\tzeta\tu1",
 	}
 	if !slices.Equal(all, want) {
 		t.Errorf("all rows:\n%s\nwant:\n%s", strings.Join(all, "\n"), strings.Join(want, "\n"))
@@ -58,5 +58,31 @@ func TestPadRows(t *testing.T) {
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("padded rows:\n%q\nwant:\n%q", got, want)
+	}
+}
+
+func TestToggleFilter(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		query, name, want string
+	}{
+		{"", "approved", "!✅ "},
+		{"check", "draft", "!📝 check "},
+		{"!✅ check", "unassigned", "!∅ !✅ check "},
+		{"!∅ !✅ check ", "approved", "!∅ check "},
+		{"!📝", "draft", ""},
+	}
+	for _, tt := range tests {
+		got, err := toggleFilter(tt.query, tt.name)
+		if err != nil {
+			t.Fatalf("toggleFilter(%q, %q): %v", tt.query, tt.name, err)
+		}
+		if got != tt.want {
+			t.Errorf("toggleFilter(%q, %q) = %q, want %q", tt.query, tt.name, got, tt.want)
+		}
+	}
+	if _, err := toggleFilter("", "nope"); err == nil {
+		t.Error("toggleFilter with unknown filter: want error")
 	}
 }

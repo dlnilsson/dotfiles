@@ -125,10 +125,53 @@ func Describe(out io.Writer, url string) error {
 	return nil
 }
 
+// Markers in row titles and reviewers that fzf filters match on.
+const (
+	approvedMark = "✅"
+	draftMark    = "📝"
+	noReviewer   = "∅"
+)
+
+// filterTerms maps a filter name to the fzf query term that hides its rows.
+var filterTerms = map[string]string{
+	"approved":   "!" + approvedMark,
+	"draft":      "!" + draftMark,
+	"unassigned": "!" + noReviewer,
+}
+
+// ToggleFilter prints query with the term for filter added, or removed when
+// already present, for fzf transform-query.
+func ToggleFilter(out io.Writer, query, filter string) error {
+	q, err := toggleFilter(query, filter)
+	if err != nil {
+		return err
+	}
+	fmt.Fprintln(out, q)
+	return nil
+}
+
+func toggleFilter(query, filter string) (string, error) {
+	term, ok := filterTerms[filter]
+	if !ok {
+		return "", fmt.Errorf("unknown filter: %s", filter)
+	}
+	terms := strings.Fields(query)
+	if slices.Contains(terms, term) {
+		terms = slices.DeleteFunc(terms, func(t string) bool { return t == term })
+	} else {
+		terms = slices.Insert(terms, 0, term)
+	}
+	if len(terms) == 0 {
+		return "", nil
+	}
+	// Trailing space so typing starts a new term.
+	return strings.Join(terms, " ") + " ", nil
+}
+
 // row is one line in the merge request list.
 type row struct {
 	Author   string
-	Reviewer string // comma-separated, "-" when none
+	Reviewer string // comma-separated, noReviewer when none
 	Title    string // with draft/approved markers
 	URL      string
 }
@@ -203,13 +246,13 @@ func buildRows(mrs []forge.MergeRequest, all teams.Teams, team string) []row {
 		for _, a := range mr.Reviewers {
 			reviewers = append(reviewers, cmp.Or(a.Name, a.Username))
 		}
-		reviewer := cmp.Or(strings.Join(reviewers, ", "), "-")
+		reviewer := cmp.Or(strings.Join(reviewers, ", "), noReviewer)
 		title := mr.Title
 		if mr.Approved {
-			title = "✅ " + title
+			title = approvedMark + " " + title
 		}
 		if mr.Draft {
-			title = "📝 " + title
+			title = draftMark + " " + title
 		}
 		rows = append(rows, row{Author: author, Reviewer: reviewer, Title: title, URL: mr.URL})
 	}
@@ -246,10 +289,13 @@ func fzf(team string, rows []row) error {
 		"--with-nth=1,2,3",
 		"--track",
 		"--id-nth=4",
-		"--header=AUTHOR  REVIEWER  MR TITLE (Enter: open, Ctrl-C: exit)",
+		"--header=AUTHOR  REVIEWER  MR TITLE (Enter: open, Alt-A/D/U: hide approved/draft/unassigned, Ctrl-C: exit)",
 		`--preview="$GIT_INSIGHTS_BIN" mrs describe {4} | glow -s dark -w "$FZF_PREVIEW_COLUMNS" -`,
 		"--preview-window=right,50%,wrap",
 		`--bind=enter:execute-silent("$GIT_INSIGHTS_BIN" mrs open-url {4}),esc:ignore,ctrl-g:ignore,ctrl-c:abort`,
+		`--bind=alt-a:transform-query("$GIT_INSIGHTS_BIN" mrs toggle-filter approved {q})`,
+		`--bind=alt-d:transform-query("$GIT_INSIGHTS_BIN" mrs toggle-filter draft {q})`,
+		`--bind=alt-u:transform-query("$GIT_INSIGHTS_BIN" mrs toggle-filter unassigned {q})`,
 		`--bind=every(60):reload-sync("$GIT_INSIGHTS_BIN" mrs list-rows "$GIT_INSIGHTS_TEAM")`,
 		"--prompt=" + team + "> ",
 	}, lines, "GIT_INSIGHTS_BIN="+self, "GIT_INSIGHTS_TEAM="+team)

@@ -49,6 +49,14 @@ else $XDG_CONFIG_HOME/git-insights/teams.json.`,
 			},
 		},
 		&cobra.Command{
+			Use:    "toggle-filter filter query",
+			Hidden: true,
+			Args:   cobra.ExactArgs(2),
+			RunE: func(cmd *cobra.Command, args []string) error {
+				return appmrs.ToggleFilter(cmd.OutOrStdout(), args[1], args[0])
+			},
+		},
+		&cobra.Command{
 			Use:    "describe url",
 			Hidden: true,
 			Args:   cobra.ExactArgs(1),
