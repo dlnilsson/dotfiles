@@ -33,8 +33,9 @@ var (
 
 // barChartEntry represents one row in a bar chart.
 type barChartEntry struct {
-	Label string
-	Value int
+	Label    string
+	Value    int
+	Selected bool
 }
 
 // renderBarChart renders a horizontal bar chart with Unicode block characters.
@@ -79,7 +80,11 @@ func renderBarChart(entries []barChartEntry, availableWidth int) string {
 		bar := strings.Repeat(barChar, barLen)
 		padding := strings.Repeat(" ", barMaxWidth-barLen)
 
-		out.WriteString("  ")
+		if e.Selected {
+			out.WriteString(cursorStyle.Render("▸ "))
+		} else {
+			out.WriteString("  ")
+		}
 		out.WriteString(labelStyle.Width(maxLabel).Render(label))
 		out.WriteString("  ")
 		out.WriteString(barStyle.Render(bar))
@@ -203,11 +208,15 @@ func renderChurn(files []ChurnFile, width int) string {
 	return renderBarChart(entries, width)
 }
 
-// renderFrequency renders the file revision frequency tab.
-func renderFrequency(files []FrequencyFile, width int) string {
+// renderFrequency renders the file revision frequency tab with a selectable cursor.
+func renderFrequency(files []FrequencyFile, cursor int, width int) string {
 	entries := make([]barChartEntry, 0, len(files))
-	for _, f := range files {
-		entries = append(entries, barChartEntry{Label: f.File, Value: f.Count})
+	for i, f := range files {
+		label := f.File
+		if f.Dir {
+			label += "/"
+		}
+		entries = append(entries, barChartEntry{Label: label, Value: f.Count, Selected: i == cursor})
 	}
 	return renderBarChart(entries, width)
 }
@@ -243,6 +252,9 @@ func renderFooter(activeTab int) string {
 	base := "  ←/→ or 1-6: tabs  j/k: scroll  /: filter  q: quit"
 	if activeTab == int(analysisFirefighting) {
 		base += "  enter: git show"
+	}
+	if activeTab == int(analysisFrequency) {
+		base += "  enter: open dir  backspace: up"
 	}
 	return helpStyle.Render(base)
 }

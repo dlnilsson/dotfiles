@@ -3,6 +3,7 @@ package insights
 import (
 	"context"
 	"os/exec"
+	"path"
 	"regexp"
 	"slices"
 	"strings"
@@ -69,7 +70,8 @@ type model struct {
 	searching bool
 	filter    string
 
-	cursor int
+	cursor  int
+	freqDir string // directory shown in the Frequency tab (empty = repo root)
 }
 
 func newModel(ctx context.Context, onProgress func(contributors.Progress)) model {
@@ -196,6 +198,21 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 					return m, tea.ExecProcess(exec.Command("git", "show", "-p", sha), nil)
 				}
 			}
+			if m.activeTab == int(analysisFrequency) {
+				files := m.filteredFrequency()
+				if m.cursor < len(files) && files[m.cursor].Dir {
+					m.freqDir = path.Join(m.freqDir, files[m.cursor].File)
+					m.filter, m.scrollOffset, m.cursor = "", 0, 0
+				}
+			}
+		case "backspace":
+			if m.activeTab == int(analysisFrequency) && m.freqDir != "" {
+				m.freqDir = path.Dir(m.freqDir)
+				if m.freqDir == "." {
+					m.freqDir = ""
+				}
+				m.filter, m.scrollOffset, m.cursor = "", 0, 0
+			}
 		case "s":
 			if m.activeTab == int(analysisAuthors) {
 				m.authorLines = !m.authorLines
@@ -238,8 +255,8 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.scrollOffset = 0
 			m.cursor = 0
 		case "j", "down":
-			if m.activeTab == int(analysisFirefighting) {
-				m.cursor = min(m.cursor+1, m.firefightCount()-1)
+			if m.hasCursor() {
+				m.cursor = min(m.cursor+1, m.cursorCount()-1)
 				// Auto-scroll to keep cursor visible
 				if m.cursor >= m.scrollOffset+m.visibleRows {
 					m.scrollOffset = m.cursor - m.visibleRows + 1
@@ -248,7 +265,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				m.scrollOffset++
 			}
 		case "k", "up":
-			if m.activeTab == int(analysisFirefighting) {
+			if m.hasCursor() {
 				m.cursor = max(0, m.cursor-1)
 				if m.cursor < m.scrollOffset {
 					m.scrollOffset = m.cursor
@@ -261,8 +278,8 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.cursor = 0
 		case "G", "end":
 			m.scrollOffset = m.maxScroll()
-			if m.activeTab == int(analysisFirefighting) {
-				m.cursor = m.firefightCount() - 1
+			if m.hasCursor() {
+				m.cursor = m.cursorCount() - 1
 			}
 		}
 		return m, nil
@@ -322,6 +339,8 @@ func (m model) View() string {
 			metric = "Lines (+insertions, -deletions)"
 		}
 		out.WriteString("  " + metric + helpStyle.Render("  (s to switch)") + "\n")
+	} else if m.activeTab == int(analysisFrequency) && m.freqDir != "" {
+		out.WriteString("  " + m.freqDir + "/" + helpStyle.Render("  (backspace to go up)") + "\n")
 	} else {
 		out.WriteByte('\n')
 	}
@@ -373,7 +392,7 @@ func (m model) renderAnalysis(r *resultMsg) string {
 	case analysisChurn:
 		return renderChurn(filterBy(r.churn, m.filter, func(e ChurnFile) string { return e.File }), m.width)
 	case analysisFrequency:
-		return renderFrequency(filterBy(r.frequency, m.filter, func(e FrequencyFile) string { return e.File }), m.width)
+		return renderFrequency(m.filteredFrequency(), m.cursor, m.width)
 	default:
 		return ""
 	}
@@ -437,8 +456,25 @@ func (m model) filteredFirefighting() []FirefightEntry {
 	return filterBy(r.firefighting, m.filter, func(e FirefightEntry) string { return e.Hash + " " + e.Subject })
 }
 
-// firefightCount returns the number of visible firefighting entries.
-func (m model) firefightCount() int {
+// filteredFrequency returns the filtered frequency entries for the current directory.
+func (m model) filteredFrequency() []FrequencyFile {
+	r := m.results[analysisFrequency]
+	if r == nil || r.err != nil {
+		return nil
+	}
+	return filterBy(frequencyIn(r.frequency, m.freqDir), m.filter, func(e FrequencyFile) string { return e.File })
+}
+
+// hasCursor reports whether the active tab has a selectable cursor.
+func (m model) hasCursor() bool {
+	return m.activeTab == int(analysisFirefighting) || m.activeTab == int(analysisFrequency)
+}
+
+// cursorCount returns the number of selectable entries in the active tab.
+func (m model) cursorCount() int {
+	if m.activeTab == int(analysisFrequency) {
+		return max(1, len(m.filteredFrequency()))
+	}
 	return max(1, len(m.filteredFirefighting()))
 }
 

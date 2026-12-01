@@ -41,10 +41,11 @@ type ChurnFile struct {
 	Count int
 }
 
-// FrequencyFile represents a file and how many distinct revisions it has.
+// FrequencyFile represents a file or directory and how many distinct revisions it has.
 type FrequencyFile struct {
 	File  string
 	Count int
+	Dir   bool
 }
 
 // runGit executes a git command and returns stdout as a string.
@@ -416,9 +417,18 @@ func parseFrequencyOutput(output string) []FrequencyFile {
 		counts[path]++
 	}
 
+	dirs := make(map[string]bool)
+	for file := range counts {
+		for i := range len(file) {
+			if file[i] == '/' {
+				dirs[file[:i]] = true
+			}
+		}
+	}
+
 	result := make([]FrequencyFile, 0, len(counts))
 	for file, count := range counts {
-		result = append(result, FrequencyFile{File: file, Count: count})
+		result = append(result, FrequencyFile{File: file, Count: count, Dir: dirs[file]})
 	}
 
 	slices.SortFunc(result, func(a, b FrequencyFile) int {
@@ -427,9 +437,25 @@ func parseFrequencyOutput(output string) []FrequencyFile {
 		}
 		return strings.Compare(a.File, b.File)
 	})
+	return result
+}
 
-	if len(result) > 20 {
-		result = result[:20]
+// frequencyIn returns the top 20 entries below dir (empty = repo root),
+// with paths relative to dir. files must already be sorted.
+func frequencyIn(files []FrequencyFile, dir string) []FrequencyFile {
+	result := make([]FrequencyFile, 0, 20)
+	for _, f := range files {
+		if dir != "" {
+			rel, ok := strings.CutPrefix(f.File, dir+"/")
+			if !ok {
+				continue
+			}
+			f.File = rel
+		}
+		result = append(result, f)
+		if len(result) == 20 {
+			break
+		}
 	}
 	return result
 }

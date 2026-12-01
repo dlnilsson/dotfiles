@@ -317,3 +317,30 @@ func TestParseFrequencyOutput(t *testing.T) {
 		}
 	})
 }
+
+func TestFrequencyDirectories(t *testing.T) {
+	t.Parallel()
+	var input = "a1 src\na2 src\na3 src/main.go\na4 src/main.go\na5 src/pkg\na6 src/pkg/x.go\na7 README.md\n"
+
+	files := parseFrequencyOutput(input)
+	dirs := map[string]bool{}
+	for _, f := range files {
+		dirs[f.File] = f.Dir
+	}
+	if !dirs["src"] || !dirs["src/pkg"] || dirs["src/main.go"] || dirs["README.md"] {
+		t.Fatalf("unexpected dir flags: %v", dirs)
+	}
+
+	in := frequencyIn(files, "src")
+	if len(in) != 3 {
+		t.Fatalf("expected 3 entries under src, got %v", in)
+	}
+	if in[0].File != "main.go" || in[0].Count != 2 {
+		t.Fatalf("expected main.go with 2 first, got %+v", in[0])
+	}
+	for _, f := range in {
+		if f.File == "src" || f.File == "README.md" {
+			t.Fatalf("entry outside src: %+v", f)
+		}
+	}
+}
