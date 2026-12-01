@@ -45,16 +45,16 @@ func TestPadRows(t *testing.T) {
 	t.Parallel()
 
 	rows := []row{
-		{Author: "Stanisław Pachnik", Reviewer: "-", Title: "a", URL: "u1"},
-		{Author: "Bob", Reviewer: "Daniel Nilsson", Title: "b", URL: "u2"},
+		{Author: "Bob Dylan", Reviewer: "-", Title: "a", URL: "u1"},
+		{Author: "Bob", Reviewer: "Alice Cooper", Title: "b", URL: "u2"},
 	}
 	var got []string
 	for _, r := range padRows(rows) {
 		got = append(got, r.tsv())
 	}
 	want := []string{
-		"Stanisław Pachnik\t-             \ta\tu1",
-		"Bob              \tDaniel Nilsson\tb\tu2",
+		"Bob Dylan\t-           \ta\tu1",
+		"Bob      \tAlice Cooper\tb\tu2",
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("padded rows:\n%q\nwant:\n%q", got, want)

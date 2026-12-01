@@ -18,7 +18,7 @@ func TestAuthor(t *testing.T) {
 		}
 	}
 	git("init", "-q")
-	git("config", "user.name", "Daniel Nilsson")
+	git("config", "user.name", "Alice Cooper")
 	git("config", "user.email", "d@example.org")
 	git("commit", "-q", "--allow-empty", "-m", "first by daniel")
 	git("commit", "-q", "--allow-empty", "-m", "by someone else", "--author=Other <o@example.org>")
@@ -26,7 +26,7 @@ func TestAuthor(t *testing.T) {
 
 	lines := func(out string) []string { return strings.Split(strings.TrimSpace(out), "\n") }
 
-	out, err := execute(t, "author", "Daniel Nilsson")
+	out, err := execute(t, "author", "Alice Cooper")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -38,7 +38,7 @@ func TestAuthor(t *testing.T) {
 		t.Fatalf("author: includes other author's commit:\n%s", out)
 	}
 
-	out, err = execute(t, "author", "Daniel Nilsson", "1")
+	out, err = execute(t, "author", "Alice Cooper", "1")
 	if err != nil {
 		t.Fatal(err)
 	}
