@@ -42,6 +42,8 @@
 # # Just for example:
 # resize-overlay-duration = 4s 200ms
 gtk-tabs-location = bottom
+working-directory = home
+tab-inherit-working-directory = false
 gtk-custom-css = tabs.css
 
 background-blur = true
