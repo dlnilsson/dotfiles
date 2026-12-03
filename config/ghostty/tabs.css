@@ -1,0 +1,14 @@
+/* Make the active tab stand out. Tabs sit at the bottom, so the bar goes on top. */
+tabbar tab:selected {
+    background-color: alpha(#88c0d0, 0.25);
+    box-shadow: inset 0 3px #88c0d0;
+}
+
+tabbar tab:selected label {
+    color: #eceff4;
+    font-weight: bold;
+}
+
+tabbar tab:not(:selected) label {
+    opacity: 0.6;
+}
