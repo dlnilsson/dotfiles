@@ -74,3 +74,6 @@ config-file = ?background
 # palette = 14=#8fbcbb
 # palette = 15=#eceff4
 theme = noctalia
+# Brighter color 8 for autosuggestions and comments; same as kitty's nord.conf.
+# Kept here because Noctalia regenerates themes/noctalia.
+palette = 8=#81a1c1
