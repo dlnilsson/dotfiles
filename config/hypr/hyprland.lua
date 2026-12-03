@@ -48,6 +48,8 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("caffeine start")
     hl.exec_cmd([[gsettings set org.gnome.desktop.interface gtk-theme "Nordic"]])
     hl.exec_cmd([[gsettings set org.gnome.desktop.interface color-scheme "prefer-dark"]])
+    -- Re-sync power mode after reboot: its state file is cleared, but app settings persist.
+    hl.exec_cmd("/home/dln/.dotfiles/bin/power_saver --auto")
 end)
 
 local login_window_titles = {

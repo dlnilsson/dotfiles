@@ -96,6 +96,19 @@ case "${1:-}" in
 			notify "powersave"
         fi
         ;;
+    --auto)
+        # Power saver only when a mains supply exists and none is online.
+        on_battery=false
+        for supply in /sys/class/power_supply/*; do
+            [[ "$(<"$supply/type")" == "Mains" ]] || continue
+            on_battery=true
+            if [[ "$(<"$supply/online")" == "1" ]]; then
+                on_battery=false
+                break
+            fi
+        done
+        set -- "$on_battery"
+        ;;
 esac
 
 enabled="${1:-true}"
