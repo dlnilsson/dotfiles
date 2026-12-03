@@ -44,6 +44,7 @@
 gtk-tabs-location = bottom
 working-directory = home
 tab-inherit-working-directory = false
+keybind = ctrl+shift+q=close_tab:this
 gtk-custom-css = tabs.css
 
 background-blur = true
