@@ -13,6 +13,12 @@ set_kitty_opacity() {
     sed -i "s/^background_opacity.*/background_opacity $opacity/" ~/.config/kitty/background.conf
 }
 
+set_ghostty_background() {
+    printf 'background-opacity = %s\nbackground-blur = %s\n' "$1" "$2" > ~/.config/ghostty/background
+    # Noctalia's reload script avoids signalling Ghostty during startup.
+    bash /usr/share/noctalia/assets/templates/ghostty/reload.sh &>/dev/null || true
+}
+
 set_zed_background() {
     local settings="$HOME/.config/zed/settings.json"
     [[ -f "$settings" ]] || return 0
@@ -103,6 +109,7 @@ if [[ "$enabled" == "true" ]]; then
         })
     ' &>/dev/null || true
     set_kitty_opacity 1
+    set_ghostty_background 1 false
     set_zed_background opaque
     set_noctalia_animations off
     for cpu in /sys/devices/system/cpu/cpu[0-9]*; do
@@ -120,6 +127,7 @@ else
         })
     ' &>/dev/null || true
     set_kitty_opacity 0.75
+    set_ghostty_background 0.75 true
     set_zed_background blurred
     set_noctalia_animations on
     for cpu in /sys/devices/system/cpu/cpu[0-9]*; do
