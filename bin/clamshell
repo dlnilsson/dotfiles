@@ -1,24 +1,55 @@
 #!/usr/bin/env bash
 # See: https://bobbys.zone/guides/hyprland-clamshell
 
+if [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]; then
+  backend=hyprland
+else
+  backend=umbriel
+fi
+
+# Normalized output list: name, enabled, focused, width, height, refresh (Hz)
+monitors_json() {
+  if [[ $backend == hyprland ]]; then
+    hyprctl monitors -j | jq '[.[] | {name, enabled: (.disabled != true), focused, width, height, hz: (.refreshRate | floor)}]'
+  else
+    umbriel outputs --json | jq '[.[] | {name, enabled, focused,
+      width: (.modes[] | select(.current) | .width),
+      height: (.modes[] | select(.current) | .height),
+      hz: (.modes[] | select(.current) | .refresh_mhz / 1000 | round)}]'
+  fi
+}
+
 has_external_monitor() {
-  hyprctl monitors -j | jq -e '
-    any(.[]; .disabled != true and .name != "eDP-1")
-  ' >/dev/null
+  monitors_json | jq -e 'any(.[]; .enabled and .name != "eDP-1")' >/dev/null
 }
 
 enable_edp() {
-  hyprctl eval 'hl.monitor({ output = "eDP-1", mode = "highres", position = "auto", scale = 1.0, disabled = false })'
+  if [[ $backend == hyprland ]]; then
+    hyprctl eval 'hl.monitor({ output = "eDP-1", mode = "highres", position = "auto", scale = 1.0, disabled = false })'
+  else
+    umbriel msg output-enable eDP-1
+  fi
 }
 
 disable_edp() {
-  hyprctl eval 'hl.monitor({ output = "eDP-1", disabled = true })'
+  if [[ $backend == hyprland ]]; then
+    hyprctl eval 'hl.monitor({ output = "eDP-1", disabled = true })'
+  else
+    umbriel msg output-disable eDP-1
+  fi
 }
 
 edp_enabled() {
-  hyprctl monitors -j | jq -e '
-    any(.[]; .disabled != true and .name == "eDP-1")
-  ' >/dev/null
+  monitors_json | jq -e 'any(.[]; .enabled and .name == "eDP-1")' >/dev/null
+}
+
+set_aspect_ratio() {
+  [[ $backend == hyprland ]] || return 0
+  hyprctl eval "hl.config({ layout = { single_window_aspect_ratio = {$1, $2} } })"
+}
+
+focused_res() {
+  monitors_json | jq -r '.[] | select(.focused == true) | "\(.width)x\(.height) at \(.hz)hz"'
 }
 
 if [[ "${1:-}" == toggle ]]; then
@@ -33,13 +64,13 @@ fi
 
 if has_external_monitor; then
   disable_edp
-  hyprctl eval 'hl.config({ layout = { single_window_aspect_ratio = {16, 9} } })'
-  res=$(hyprctl monitors -j | jq -r '.[] | select(.focused == true) | "\(.width)x\(.height) at \(.refreshRate | floor)hz"')
+  set_aspect_ratio 16 9
+  res=$(focused_res)
   notify-send --transient --app-name=clamshell --icon=video-display "Running external" "$res" --expire-time=3000
 else
   enable_edp
-  hyprctl eval 'hl.config({ layout = { single_window_aspect_ratio = {16, 10} } })'
+  set_aspect_ratio 16 10
   sleep 1
-  res=$(hyprctl monitors -j | jq -r '.[] | select(.focused == true) | "\(.width)x\(.height) at \(.refreshRate | floor)hz"')
+  res=$(focused_res)
   notify-send --transient --app-name=clamshell --icon=video-display "No external monitor detected" "running $res" --expire-time=3000
 fi
