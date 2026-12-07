@@ -1,0 +1,94 @@
+# https://docs.noctalia.dev/umbriel/keybinds/
+
+# Use named workspaces so each number reaches the same workspace from any monitor.
+workspace = [
+    { name = "1" },
+    { name = "2" },
+    { name = "3" },
+    { name = "4" },
+    { name = "5" },
+    { name = "6" },
+    { name = "7" },
+    { name = "8" },
+    { name = "9" },
+    { name = "10" },
+]
+
+[general]
+mod_key = "Super"
+autostart = ["noctalia"]
+
+[layout]
+mode = "dwindle"
+
+[keybinds]
+"Mod+Return" = { action = "spawn kitty", repeat = false }
+"Mod+Tab" = { action = "spawn kitten panel --toggle-visibility --single-instance --instance-group=quick-access --edge=top --layer=overlay --lines=25 --app-id=kitty-quick-access --focus-policy=exclusive --exclusive-zone=-1 --override-exclusive-zone --override=background_opacity=1.0", repeat = false }
+"Mod+D" = { action = "spawn noctalia msg panel-toggle launcher", repeat = false }
+"Mod+T" = { action = "spawn noctalia msg panel-toggle control-center notifications", repeat = false }
+"Mod+K" = { action = "spawn noctalia msg notification-show \"$(date '+%H:%M %A')\"", repeat = false }
+"Mod+Shift+V" = { action = "spawn noctalia msg panel-toggle clipboard", repeat = false }
+"Mod+O" = { action = 'spawn "$HOME/.dotfiles/bin/noctalia-ykman"', repeat = false }
+"Alt+Tab" = { action = "spawn noctalia msg window-switcher hold", repeat = false }
+"Alt+Shift+Tab" = { action = "spawn noctalia msg window-switcher hold reverse", repeat = false }
+"Print" = { action = "spawn noctalia msg screenshot-region --copy-to-clipboard --no-save-to-file", repeat = false }
+"Mod+L" = { action = "spawn noctalia msg session lock", repeat = false }
+"Mod+Escape" = { action = "session-quit", repeat = false }
+"Mod+Shift+Escape" = { action = "shortcuts-inhibit-toggle", allow_when_inhibited = true, repeat = false }
+
+"Mod+Shift+Q" = { action = "window-close", repeat = false }
+"Mod+B" = { action = "window-toggle-floating", repeat = false }
+"Mod+F" = { action = "window-toggle-fullscreen", repeat = false }
+"Mod+Y" = { action = "window-toggle-pinned", repeat = false }
+"Mod+G" = { action = "overview-toggle", repeat = false }
+"Mod+E" = { action = "layout-toggle-split", repeat = false }
+"Mod+Period" = { action = "layout-toggle-split", repeat = false }
+"Mod+Shift+Comma" = "window-swap-left"
+"Mod+Shift+Period" = "window-swap-right"
+"Mod+Left" = "window-focus-or-output-left"
+"Mod+Right" = "window-focus-or-output-right"
+"Mod+Up" = "window-focus-or-output-up"
+"Mod+Down" = "window-focus-or-output-down"
+
+"Mod+1" = "workspace-switch 1"
+"Mod+2" = "workspace-switch 2"
+"Mod+3" = "workspace-switch 3"
+"Mod+4" = "workspace-switch 4"
+"Mod+5" = "workspace-switch 5"
+"Mod+6" = "workspace-switch 6"
+"Mod+7" = "workspace-switch 7"
+"Mod+8" = "workspace-switch 8"
+"Mod+9" = "workspace-switch 9"
+"Mod+0" = "workspace-switch 10"
+"Mod+Shift+1" = "window-move-to-workspace 1"
+"Mod+Shift+2" = "window-move-to-workspace 2"
+"Mod+Shift+3" = "window-move-to-workspace 3"
+"Mod+Shift+4" = "window-move-to-workspace 4"
+"Mod+Shift+5" = "window-move-to-workspace 5"
+"Mod+Shift+6" = "window-move-to-workspace 6"
+"Mod+Shift+7" = "window-move-to-workspace 7"
+"Mod+Shift+8" = "window-move-to-workspace 8"
+"Mod+Shift+9" = "window-move-to-workspace 9"
+"Mod+Shift+0" = "window-move-to-workspace 10"
+"Mod+WheelUp" = "workspace-previous"
+"Mod+WheelDown" = "workspace-next"
+
+"Mod+Ctrl+WheelUp" = "zoom-in"
+"Mod+Ctrl+WheelDown" = "zoom-out"
+"Mod+Home" = { action = "zoom-reset", repeat = false }
+"Mod+Minus" = "zoom-out"
+
+"XF86AudioRaiseVolume" = { action = "spawn noctalia msg volume-up", allow_when_locked = true }
+"XF86AudioLowerVolume" = { action = "spawn noctalia msg volume-down", allow_when_locked = true }
+"XF86AudioMute" = { action = "spawn noctalia msg volume-mute", allow_when_locked = true, repeat = false }
+"XF86AudioMicMute" = { action = "spawn noctalia msg mic-mute", allow_when_locked = true, repeat = false }
+"XF86MonBrightnessUp" = { action = "spawn noctalia msg brightness-up", allow_when_locked = true }
+"XF86MonBrightnessDown" = { action = "spawn noctalia msg brightness-down", allow_when_locked = true }
+"Alt+XF86AudioRaiseVolume" = { action = "spawn noctalia msg volume-up 1%", allow_when_locked = true }
+"Alt+XF86AudioLowerVolume" = { action = "spawn noctalia msg volume-down 1%", allow_when_locked = true }
+"Alt+XF86MonBrightnessUp" = { action = "spawn noctalia msg brightness-up current 1%", allow_when_locked = true }
+"Alt+XF86MonBrightnessDown" = { action = "spawn noctalia msg brightness-down current 1%", allow_when_locked = true }
+"XF86AudioNext" = { action = "spawn noctalia msg media next", allow_when_locked = true, repeat = false }
+"XF86AudioPrev" = { action = "spawn noctalia msg media previous", allow_when_locked = true, repeat = false }
+"XF86AudioPlay" = { action = "spawn noctalia msg media toggle", allow_when_locked = true, repeat = false }
+"XF86AudioPause" = { action = "spawn noctalia msg media toggle", allow_when_locked = true, repeat = false }
