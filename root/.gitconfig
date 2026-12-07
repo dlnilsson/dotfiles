@@ -59,7 +59,7 @@
 # [difftool "kitty.gui"]
 #     cmd = kitten diff $LOCAL $REMOTE
 [core]
-	editor = helix
+	editor = hx
 	excludesfile = ~/.gitignore_global
 	autocrlf = input
 	pager = /usr/bin/delta
