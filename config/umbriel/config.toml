@@ -22,8 +22,8 @@ autostart = ["noctalia"]
 mode = "dwindle"
 
 [keybinds]
-"Mod+Return" = { action = "spawn kitty", repeat = false }
-"Mod+Tab" = { action = "spawn kitten panel --toggle-visibility --single-instance --instance-group=quick-access --edge=top --layer=overlay --lines=25 --app-id=kitty-quick-access --focus-policy=exclusive --exclusive-zone=-1 --override-exclusive-zone --override=background_opacity=1.0", repeat = false }
+"Mod+Return" = { action = "spawn $HOME/.local/bin/kitty", repeat = false }
+"Mod+Tab" = { action = "spawn $HOME/.local/bin/kitten panel --toggle-visibility --single-instance --instance-group=quick-access --edge=top --layer=overlay --lines=25 --app-id=kitty-quick-access --focus-policy=exclusive --exclusive-zone=-1 --override-exclusive-zone --override=background_opacity=1.0", repeat = false }
 "Mod+D" = { action = "spawn noctalia msg panel-toggle launcher", repeat = false }
 "Mod+T" = { action = "spawn noctalia msg panel-toggle control-center notifications", repeat = false }
 "Mod+K" = { action = "spawn noctalia msg notification-show \"$(date '+%H:%M %A')\"", repeat = false }
