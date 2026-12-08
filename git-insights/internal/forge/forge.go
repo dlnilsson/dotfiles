@@ -59,7 +59,8 @@ func Detect() (Forge, error) {
 	if err != nil {
 		return nil, err
 	}
-	if remoteHost(strings.TrimSpace(string(output))) == "github.com" {
+	host := remoteHost(strings.TrimSpace(string(output)))
+	if host == "github.com" || sshHostname(host) == "github.com" {
 		return gitHub{}, nil
 	}
 	// Any other host is treated as GitLab, so self-hosted instances work.
@@ -81,6 +82,21 @@ func remoteHost(remote string) string {
 		host = after
 	}
 	return host
+}
+
+// sshHostname resolves an ~/.ssh/config Host alias (e.g. "github-work") to
+// its HostName, or returns "" when ssh cannot resolve it.
+func sshHostname(alias string) string {
+	out, err := runCommand("ssh", "-G", alias)
+	if err != nil {
+		return ""
+	}
+	for line := range strings.Lines(string(out)) {
+		if v, ok := strings.CutPrefix(line, "hostname "); ok {
+			return strings.TrimSpace(v)
+		}
+	}
+	return ""
 }
 
 // runCommand executes a command and returns stdout.
