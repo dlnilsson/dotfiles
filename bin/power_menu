@@ -1,2 +1,5 @@
 #!/usr/bin/env bash
-wlogout --protocol layer-shell
+# Umbriel gets its own layout (no hyprshutdown); other compositors use the default.
+layout="$HOME/.config/wlogout/layout"
+[[ "${XDG_CURRENT_DESKTOP,,}" == *umbriel* ]] && layout="$HOME/.dotfiles/config/wlogout/layout-umbriel"
+exec wlogout --protocol layer-shell -l "$layout"
