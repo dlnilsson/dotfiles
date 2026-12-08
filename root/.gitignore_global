@@ -32,7 +32,6 @@ node_modules
 .codespell-ignore.txt
 # work specific
 staticcheck.conf
-main
 .env.development
 .gocache
 **/.cursor/rules/dln.mdc
