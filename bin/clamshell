@@ -48,8 +48,9 @@ set_aspect_ratio() {
   hyprctl eval "hl.config({ layout = { single_window_aspect_ratio = {$1, $2} } })"
 }
 
-focused_res() {
-  monitors_json | jq -r '.[] | select(.focused == true) | "\(.width)x\(.height) at \(.hz)hz"'
+# One line per enabled monitor (all externals when eDP-1 is disabled)
+active_res() {
+  monitors_json | jq -r '.[] | select(.enabled) | "\(.name): \(.width)x\(.height) at \(.hz)hz"'
 }
 
 if [[ "${1:-}" == toggle ]]; then
@@ -65,12 +66,12 @@ fi
 if has_external_monitor; then
   disable_edp
   set_aspect_ratio 16 9
-  res=$(focused_res)
+  res=$(active_res)
   notify-send --transient --app-name=clamshell --icon=video-display "Running external" "$res" --expire-time=3000
 else
   enable_edp
   set_aspect_ratio 16 10
   sleep 1
-  res=$(focused_res)
+  res=$(active_res)
   notify-send --transient --app-name=clamshell --icon=video-display "No external monitor detected" "running $res" --expire-time=3000
 fi
