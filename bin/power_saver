@@ -179,7 +179,7 @@ if [[ "$enabled" == "true" ]]; then
     # for cpu in /sys/devices/system/cpu/cpu[0-9]*; do
     #     echo "powersave" > "$cpu/cpufreq/scaling_governor"
     # done
-    # echo "powersave" > "$STATE_FILE"
+    echo "powersave" > "$STATE_FILE"
 else
     set_kitty_opacity 0.75
     set_ghostty_background 0.75 true
@@ -188,5 +188,5 @@ else
     # for cpu in /sys/devices/system/cpu/cpu[0-9]*; do
     #     echo "performance" > "$cpu/cpufreq/scaling_governor"
     # done
-    # echo "performance" > "$STATE_FILE"
+    echo "performance" > "$STATE_FILE"
 fi
