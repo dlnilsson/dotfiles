@@ -11,7 +11,7 @@ export EDITOR=hx
 export GLAB_PAGER=delta
 export LANG=en_US.UTF-8
 #export BROWSER=google-chrome-stable
-#export BROWSER=/home/dln/Applications/zen-x86_64.AppImage
+#export BROWSER=/home/daniel/Applications/zen-x86_64.AppImage
 export TERM=xterm-256color
 export STEAM_FRAME_FORCE_CLOSE=1
 export FZF_DEFAULT_COMMAND="ag -l -g ''"
@@ -428,7 +428,7 @@ cursor() {
 }
 
 claude() {
-	/home/dln/.local/bin/claude "$@"
+	/home/daniel/.local/bin/claude "$@"
 	reset
 	kitty @ set-window-title ""
 }

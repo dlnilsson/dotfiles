@@ -2,9 +2,9 @@
 Type=Application
 Name=Hyprpicker (Copy to Clipboard)
 Comment=Pick a color on screen and copy it to the clipboard
-Path=/home/dln/.dotfiles/bin/
-Exec=/home/dln/.dotfiles/bin/hyprpicker-copy
+Path=/home/daniel/.dotfiles/bin/
+Exec=/home/daniel/.dotfiles/bin/hyprpicker-copy
 Terminal=false
 Categories=Graphics;Utility;
 Keywords=color;picker;eyedropper;hypr;wayland;
-Icon=/home/dln/.local/share/icons/Nordzy/actions@2x/24/color-picker-white.svg
+Icon=/home/daniel/.local/share/icons/Nordzy/actions@2x/24/color-picker-white.svg

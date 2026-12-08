@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 DESKTOP_FILE="/var/lib/snapd/desktop/applications/slack_slack.desktop"
-NEW_EXEC="/home/dln/.dotfiles/bin/slack-start"
+NEW_EXEC="/home/daniel/.dotfiles/bin/slack-start"
 
 if [ ! -w "$DESKTOP_FILE" ]; then
     echo "Error: You don't have write permission for $DESKTOP_FILE."

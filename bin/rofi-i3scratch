@@ -1,5 +1,5 @@
 #!/bin/bash
 # shellcheck source=/dev/null
-source /home/dln/.dotfiles/rofi/custom/venv/bin/activate
+source /home/daniel/.dotfiles/rofi/custom/venv/bin/activate
 
-python3 /home/dln/.dotfiles/rofi/custom/scratchpad.py "$@"
+python3 /home/daniel/.dotfiles/rofi/custom/scratchpad.py "$@"

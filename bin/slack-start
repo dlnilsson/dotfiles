@@ -7,5 +7,5 @@ sleep 2
 
 pid=$(pgrep -f "slack --no-sandbox" | head -n1)
 for id in $(xdotool search --pid "$pid"); do
-    /home/dln/dev/xseticon/xseticon -id "$id" /home/dln/.local/share/icons/slack.png
+    /home/daniel/dev/xseticon/xseticon -id "$id" /home/daniel/.local/share/icons/slack.png
 done

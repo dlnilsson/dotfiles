@@ -14,10 +14,10 @@ Comment=Select area to screen record
 GenericName=screen record
 
 # The path to the folder in which the executable is run
-Path=/home/dln/.dotfiles/bin/
+Path=/home/daniel/.dotfiles/bin/
 
 # The executable of the application, possibly with arguments.
-Exec=/home/dln/.dotfiles/bin/screen-recorder
+Exec=/home/daniel/.dotfiles/bin/screen-recorder
 
 # The name of the icon that will be used to display this entry
 Icon=/usr/share/icons/breeze/devices/24/video-television.svg

@@ -70,7 +70,7 @@
         ]
     },
     "custom/ef-usage": {
-        "exec": "/home/dln/.dotfiles/bin/waybar-ef-usage",
+        "exec": "/home/daniel/.dotfiles/bin/waybar-ef-usage",
         "return-type": "json",
         "interval": 60,
         "format": "󰚩  {}",
@@ -79,17 +79,17 @@
         "on-click-right": "python3 ~/.config/waybar/agent-usage-menu.py"
     },
     "custom/vpn": {
-        "exec": "/home/dln/.dotfiles/bin/vpn-status",
+        "exec": "/home/daniel/.dotfiles/bin/vpn-status",
         "return-type": "json",
         "format": "{text}",
         "tooltip": true,
         "interval": 15
     },
     "custom/recording": {
-        "exec": "/home/dln/go/bin/hypr-screencapture status -subscribe",
+        "exec": "/home/daniel/go/bin/hypr-screencapture status -subscribe",
         "format": "{}",
         "tooltip": false,
-        "on-click": "/home/dln/.dotfiles/bin/screen-recorder"
+        "on-click": "/home/daniel/.dotfiles/bin/screen-recorder"
     },
     "custom/powermode": {
         "exec": "$HOME/.dotfiles/bin/power_saver --status",
@@ -113,20 +113,20 @@
         "on-click": "xdg-open https://gitlab.com/dashboard/merge_requests"
     },
     "custom/camera": {
-        "exec": "/home/dln/.dotfiles/bin/check-camera",
+        "exec": "/home/daniel/.dotfiles/bin/check-camera",
         "interval": 3,
         "format": "{}",
         "tooltip": false
     },
     "custom/codex": {
-        "exec": "/home/dln/.dotfiles/bin/codex-status",
+        "exec": "/home/daniel/.dotfiles/bin/codex-status",
         "return-type": "json",
         "interval": 10,
         "format": "{}",
         "tooltip": true
     },
     "custom/claude": {
-        "exec": "/home/dln/.dotfiles/bin/claude-status",
+        "exec": "/home/daniel/.dotfiles/bin/claude-status",
         "return-type": "json",
         "interval": 10,
         "format": "{}",
@@ -244,10 +244,10 @@
         "escape": true
     },
     "custom/hyprWindowMode": {
-        "exec": "/home/dln/.dotfiles/bin/hypr-window-mode",
+        "exec": "/home/daniel/.dotfiles/bin/hypr-window-mode",
         "return-type": "json",
         "format": "{}",
-        "on-click": "/home/dln/.dotfiles/bin/hypr-window-mode toggle",
+        "on-click": "/home/daniel/.dotfiles/bin/hypr-window-mode toggle",
         "tooltip": true
     },
     "custom/wlogout": {

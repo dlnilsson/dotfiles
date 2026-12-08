@@ -25,25 +25,25 @@ button:focus, button:active, button:hover {
 
 
 #lock {
-    background-image: image(url("/home/dln/.config/wlogout/lock.png"),url("/usr/share/wlogout/icons/lock.png"));
+    background-image: image(url("/home/daniel/.config/wlogout/lock.png"),url("/usr/share/wlogout/icons/lock.png"));
 }
 
 #logout {
-    background-image: image(url("/home/dln/.config/wlogout/logout.png"), url("/usr/share/wlogout/icons/logout.png"));
+    background-image: image(url("/home/daniel/.config/wlogout/logout.png"), url("/usr/share/wlogout/icons/logout.png"));
 }
 
 #suspend {
-    background-image: image(url("/home/dln/.config/wlogout/suspend.png"), url("/usr/share/wlogout/icons/suspend.png"));
+    background-image: image(url("/home/daniel/.config/wlogout/suspend.png"), url("/usr/share/wlogout/icons/suspend.png"));
 }
 
 #hibernate {
-    background-image: image(url("/home/dln/.config/wlogout/hibernate.png"), url("/usr/share/wlogout/icons/hibernate.png"));
+    background-image: image(url("/home/daniel/.config/wlogout/hibernate.png"), url("/usr/share/wlogout/icons/hibernate.png"));
 }
 
 #shutdown {
-    background-image: image(url("/home/dln/.config/wlogout/shutdown.png"), url("/usr/share/wlogout/icons/shutdown.png"));
+    background-image: image(url("/home/daniel/.config/wlogout/shutdown.png"), url("/usr/share/wlogout/icons/shutdown.png"));
 }
 
 #reboot {
-    background-image: image(url("/home/dln/.config/wlogout/reboot.png"), url("/usr/share/wlogout/icons/reboot.png"));
+    background-image: image(url("/home/daniel/.config/wlogout/reboot.png"), url("/usr/share/wlogout/icons/reboot.png"));
 }

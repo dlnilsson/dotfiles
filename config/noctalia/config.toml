@@ -67,7 +67,7 @@ tint_intensity = 0.3    # 0.0 = no tint, 1.0 = fully opaque tint
 
 [wallpaper]
 enabled = true
-directory = "/home/dln/Wallpapers"
+directory = "/home/daniel/Wallpapers"
 fill_mode = "crop"
 transition_on_startup = false
 

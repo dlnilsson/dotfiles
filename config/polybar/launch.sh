@@ -27,4 +27,4 @@ else
 fi
 
 echo "Bars launched..."
-#   &> /home/dln/logs/polybar.log
+#   &> /home/daniel/logs/polybar.log

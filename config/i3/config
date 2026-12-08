@@ -48,7 +48,7 @@ exec --no-startup-id volumeicon
 bindsym $mod+Ctrl+m exec pavucontrol
 
 exec --no-startup-id picom -b
-exec_always --no-startup-id /home/dln/dev/xborder/xborders --disable-version-warning --smart-hide-border
+exec_always --no-startup-id /home/daniel/dev/xborder/xborders --disable-version-warning --smart-hide-border
 
 ################################################################################################
 
@@ -335,7 +335,7 @@ exec --no-startup-id "feh --recursive --randomize --bg-fill ~/Wallpapers"
 # exec --no-startup-id nm-applet
 exec --no-startup-id xfce4-power-manager
 exec --no-startup-id pamac-tray
-# exec --no-startup-id /home/dln/.dotfiles/bin/alternating_layouts
+# exec --no-startup-id /home/daniel/.dotfiles/bin/alternating_layouts
 exec_always --no-startup-id i3-auto-layout
 
 exec --no-startup-id betterlockscreen -w dim
@@ -478,9 +478,9 @@ mode "$mode_gaps_outer" {
         bindsym Escape mode "default"
 }
 
-bindsym $mod+Pause exec --no-startup-id "/home/dln/.dotfiles/bin/rofi-giphy"
+bindsym $mod+Pause exec --no-startup-id "/home/daniel/.dotfiles/bin/rofi-giphy"
 #bindsym $mod+d exec --no-startup-id "rofi -dpi 192 -show drun -show-icons -font \\"Ubuntu Condensed 12\\" -display-drun  -run-shell-command '{terminal} -e \\" {cmd}; read -n 1 -s\\"'"
 bindsym $mod+d exec --no-startup-id "rofi -show drun -show-icons  -display-drun  -run-shell-command '{terminal} -e \\" {cmd}; read -n 1 -s\\"'"
-bindsym $mod+o exec --no-startup-id "/home/dln/.dotfiles/bin/rofi-ykman"
+bindsym $mod+o exec --no-startup-id "/home/daniel/.dotfiles/bin/rofi-ykman"
 bindsym $mod+Shift+d exec --no-startup-id  "rofi -lines 0 -dmenu -p \\"\\" | xargs -I{} xdg-open https://www.google.se/search\?q\=\{\}"
-bindsym $mod+Shift+v exec --no-startup-id "/home/dln/.dotfiles/bin/rofi-copyq"
+bindsym $mod+Shift+v exec --no-startup-id "/home/daniel/.dotfiles/bin/rofi-copyq"

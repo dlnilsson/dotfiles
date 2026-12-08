@@ -49,7 +49,7 @@ hl.on("hyprland.start", function()
     hl.exec_cmd([[gsettings set org.gnome.desktop.interface gtk-theme "Nordic"]])
     hl.exec_cmd([[gsettings set org.gnome.desktop.interface color-scheme "prefer-dark"]])
     -- Re-sync power mode after reboot: its state file is cleared, but app settings persist.
-    hl.exec_cmd("/home/dln/.dotfiles/bin/power_saver --auto")
+    hl.exec_cmd("/home/daniel/.dotfiles/bin/power_saver --auto")
 end)
 
 local login_window_titles = {
@@ -921,21 +921,21 @@ hl.bind(mainMod .. " + C", function()
     })
 end)
 
-hl.bind(mainMod .. " + R",            hl.dsp.exec_cmd("/home/dln/go/bin/hyprtabs"))
+hl.bind(mainMod .. " + R",            hl.dsp.exec_cmd("/home/daniel/go/bin/hyprtabs"))
 
-hl.bind(mainMod .. " + L",            hl.dsp.exec_cmd("/home/dln/.dotfiles/bin/lock"))
-hl.bind(mainMod .. " + O",            hl.dsp.exec_cmd("/home/dln/.dotfiles/bin/noctalia-ykman"))
+hl.bind(mainMod .. " + L",            hl.dsp.exec_cmd("/home/daniel/.dotfiles/bin/lock"))
+hl.bind(mainMod .. " + O",            hl.dsp.exec_cmd("/home/daniel/.dotfiles/bin/noctalia-ykman"))
 hl.bind("SUPER + SHIFT + V",          hl.dsp.exec_cmd("noctalia msg panel-toggle clipboard"))
 hl.bind("Print",                       hl.dsp.exec_cmd("sh -c 'flameshot gui --clipboard'"))
 hl.bind(mainMod .. " + Y",            hl.dsp.window.pin())
 
 -- Clamshell mode
-hl.bind(mainMod .. " + code:108",     hl.dsp.exec_cmd("/home/dln/.dotfiles/bin/clamshell"))
-hl.bind(mainMod .. " + code:34",      hl.dsp.exec_cmd("/home/dln/.dotfiles/bin/clamshell"))
+hl.bind(mainMod .. " + code:108",     hl.dsp.exec_cmd("/home/daniel/.dotfiles/bin/clamshell"))
+hl.bind(mainMod .. " + code:34",      hl.dsp.exec_cmd("/home/daniel/.dotfiles/bin/clamshell"))
 
 -- Lid switch
-hl.bind("switch:off:Lid Switch", hl.dsp.exec_cmd("/home/dln/.dotfiles/bin/clamshell off"), { locked = true })
-hl.bind("switch:on:Lid Switch",  hl.dsp.exec_cmd("/home/dln/.dotfiles/bin/clamshell on"), { locked = true })
+hl.bind("switch:off:Lid Switch", hl.dsp.exec_cmd("/home/daniel/.dotfiles/bin/clamshell off"), { locked = true })
+hl.bind("switch:on:Lid Switch",  hl.dsp.exec_cmd("/home/daniel/.dotfiles/bin/clamshell on"), { locked = true })
 
 -- Move focus with arrow keys
 hl.bind(mainMod .. " + left",  hl.dsp.focus({ direction = "left" }))

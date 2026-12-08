@@ -160,7 +160,7 @@ home = ~/dev/github-gists
 [init]
 	defaultBranch = main
 [gpg "ssh"]
-	allowedSignersFile = /home/dln/.config/git/allowed_signers
+	allowedSignersFile = /home/daniel/.config/git/allowed_signers
 [diff "sopsdiffer"]
 	textconv = sops -d --config /dev/null
 
