@@ -90,7 +90,23 @@ const Client = struct {
     address: []const u8,
     class: []const u8 = "",
 };
+const UmbrielWorkspace = struct {
+    index: i64,
+    output: []const u8,
+    active: bool,
+    occupied: bool,
+    focused_window: []const u8 = "",
+};
+const UmbrielWindow = struct {
+    id: []const u8,
+    app_id: ?[]const u8 = null,
+    title: ?[]const u8 = null,
+};
+fn Reply(comptime T: type) type {
+    return struct { ok: T };
+}
 const empty = "{\"active\":{},\"occupied\":[],\"titles\":{}}";
+const umbriel_subscribe = "{\"cmd\":\"subscribe\",\"events\":[\"workspaces\",\"windows\"]}\n";
 const events = [_][]const u8{
     "workspacev2",    "focusedmonv2",   "openwindow",     "closewindow",
     "movewindowv2",   "monitoraddedv2", "monitorremoved", "moveworkspacev2",
@@ -131,21 +147,31 @@ fn run(init: std.process.Init.Minimal) !void {
     };
     var rules = try RuleSet.load(path);
     defer rules.deinit();
-    const runtime = init.environ.getPosix("XDG_RUNTIME_DIR") orelse return error.MissingRuntimeDir;
-    const signature = init.environ.getPosix("HYPRLAND_INSTANCE_SIGNATURE") orelse return error.MissingHyprlandSignature;
-    const directory = try std.fmt.allocPrint(alloc, "{s}/hypr/{s}", .{ runtime, signature });
-    const command_path = try std.fmt.allocPrint(alloc, "{s}/.socket.sock", .{directory});
-    const event_path = try std.fmt.allocPrint(alloc, "{s}/.socket2.sock", .{directory});
+    // Umbriel serves queries and events on one socket.
+    const umbriel = init.environ.getPosix("UMBRIEL_SOCKET");
+    var command_path: []const u8 = undefined;
+    var event_path: []const u8 = undefined;
+    if (umbriel) |socket| {
+        command_path = socket;
+        event_path = socket;
+    } else {
+        const runtime = init.environ.getPosix("XDG_RUNTIME_DIR") orelse return error.MissingRuntimeDir;
+        const signature = init.environ.getPosix("HYPRLAND_INSTANCE_SIGNATURE") orelse return error.MissingCompositorSocket;
+        const directory = try std.fmt.allocPrint(alloc, "{s}/hypr/{s}", .{ runtime, signature });
+        command_path = try std.fmt.allocPrint(alloc, "{s}/.socket.sock", .{directory});
+        event_path = try std.fmt.allocPrint(alloc, "{s}/.socket2.sock", .{directory});
+    }
+    const backend: Backend = .{ .command_path = command_path, .event_path = event_path, .umbriel = umbriel != null };
     if (once) {
         var arena = std.heap.ArenaAllocator.init(heap);
         defer arena.deinit();
-        try emit(try snapshot(arena.allocator(), command_path, rules.items));
+        try emit(try backend.snapshot(arena.allocator(), rules.items));
         return;
     }
     var last: ?[]const u8 = null;
     defer if (last) |value| heap.free(value);
     while (true) {
-        session(command_path, event_path, path, &rules, watcher.?, &last) catch |err| {
+        session(backend, path, &rules, watcher.?, &last) catch |err| {
             report("workspace status", err);
             try emit(empty);
             if (last) |value| heap.free(value);
@@ -157,7 +183,7 @@ fn run(init: std.process.Init.Minimal) !void {
 
 fn report(context: []const u8, err: anyerror) void {
     var buffer: [256]u8 = undefined;
-    const line = std.fmt.bufPrint(&buffer, "Hyprland {s}: {s}\n", .{ context, @errorName(err) }) catch return;
+    const line = std.fmt.bufPrint(&buffer, "noctalia-workspaces {s}: {s}\n", .{ context, @errorName(err) }) catch return;
     writeAll(2, line) catch {};
 }
 
@@ -373,10 +399,7 @@ fn connect(path: []const u8, deadline: i64) !c_int {
     return fd;
 }
 
-fn query(alloc: Allocator, path: []const u8, request: []const u8) ![]const u8 {
-    const deadline = try milliseconds() + 3000;
-    const fd = try connect(path, deadline);
-    defer _ = c.close(fd);
+fn sendAll(fd: c_int, request: []const u8, deadline: i64) !void {
     var offset: usize = 0;
     while (offset < request.len) {
         try waitReady(fd, c.POLLOUT, deadline);
@@ -388,6 +411,13 @@ fn query(alloc: Allocator, path: []const u8, request: []const u8) ![]const u8 {
         if (n == 0) return error.WriteFailed;
         offset += @intCast(n);
     }
+}
+
+fn query(alloc: Allocator, path: []const u8, request: []const u8) ![]const u8 {
+    const deadline = try milliseconds() + 3000;
+    const fd = try connect(path, deadline);
+    defer _ = c.close(fd);
+    try sendAll(fd, request, deadline);
     var bytes: std.ArrayList(u8) = .empty;
     var buffer: [8192]u8 = undefined;
     while (true) {
@@ -403,7 +433,74 @@ fn query(alloc: Allocator, path: []const u8, request: []const u8) ![]const u8 {
     }
 }
 
-fn snapshot(alloc: Allocator, path: []const u8, rules: Rules) ![]const u8 {
+const Backend = struct {
+    command_path: []const u8,
+    event_path: []const u8,
+    umbriel: bool,
+
+    fn snapshot(self: Backend, alloc: Allocator, rules: Rules) ![]const u8 {
+        return if (self.umbriel) umbrielSnapshot(alloc, self.command_path, rules) else hyprlandSnapshot(alloc, self.command_path, rules);
+    }
+
+    // Hyprland sends named events; Umbriel only sends subscribed snapshots.
+    fn relevant(self: Backend, line: []const u8) bool {
+        if (self.umbriel) return true;
+        const name = line[0 .. std.mem.indexOf(u8, line, ">>") orelse line.len];
+        for (events) |event| {
+            if (std.mem.eql(u8, name, event)) return true;
+        }
+        return false;
+    }
+};
+
+fn putTitle(alloc: Allocator, titles: *std.json.ObjectMap, output: []const u8, title: []const u8, class: ?[]const u8, rules: Rules) !void {
+    var entry: std.json.ObjectMap = .{};
+    const rewritten = try rewrite(alloc, title, rules);
+    const text = if (class) |name| try apply(alloc, name, rules.classes, rewritten) orelse rewritten else rewritten;
+    try entry.put(alloc, "text", .{ .string = text });
+    try entry.put(alloc, "tooltip", .{ .string = title });
+    // The widget shows the app icon before "title" and falls back to "text".
+    if (class) |name| {
+        try entry.put(alloc, "class", .{ .string = name });
+        try entry.put(alloc, "title", .{ .string = rewritten });
+    }
+    try titles.put(alloc, output, .{ .object = entry });
+}
+
+// Umbriel workspaces belong to one output, so occupancy is reported per output
+// and `occupied` is the union for widgets that ignore outputs.
+fn umbrielSnapshot(alloc: Allocator, path: []const u8, rules: Rules) ![]const u8 {
+    const workspaces = try std.json.parseFromSlice(Reply([]UmbrielWorkspace), alloc, try query(alloc, path, "{\"cmd\":\"workspaces\"}\n"), .{ .ignore_unknown_fields = true });
+    const windows = try std.json.parseFromSlice(Reply([]UmbrielWindow), alloc, try query(alloc, path, "{\"cmd\":\"windows\"}\n"), .{ .ignore_unknown_fields = true });
+    var by_id: std.StringHashMap(UmbrielWindow) = .init(alloc);
+    for (windows.value.ok) |window| try by_id.put(window.id, window);
+    var active: std.json.ObjectMap = .{};
+    var titles: std.json.ObjectMap = .{};
+    var by_output: std.json.ObjectMap = .{};
+    var occupied: std.ArrayList(i64) = .empty;
+    for (workspaces.value.ok) |workspace| {
+        const list = try by_output.getOrPut(alloc, workspace.output);
+        if (!list.found_existing) list.value_ptr.* = .{ .array = std.json.Array.init(alloc) };
+        if (workspace.occupied) {
+            try list.value_ptr.array.append(.{ .integer = workspace.index });
+            if (std.mem.indexOfScalar(i64, occupied.items, workspace.index) == null) try occupied.append(alloc, workspace.index);
+        }
+        if (!workspace.active) continue;
+        try active.put(alloc, workspace.output, .{ .integer = workspace.index });
+        const window = if (workspace.occupied) by_id.get(workspace.focused_window) else null;
+        const title = if (window) |w| w.title orelse "" else "";
+        try putTitle(alloc, &titles, workspace.output, title, if (window) |w| w.app_id else null, rules);
+    }
+    std.mem.sort(i64, occupied.items, {}, std.sort.asc(i64));
+    return std.json.Stringify.valueAlloc(alloc, .{
+        .active = std.json.Value{ .object = active },
+        .occupied = occupied.items,
+        .occupied_by_output = std.json.Value{ .object = by_output },
+        .titles = std.json.Value{ .object = titles },
+    }, .{});
+}
+
+fn hyprlandSnapshot(alloc: Allocator, path: []const u8, rules: Rules) ![]const u8 {
     const monitors = try std.json.parseFromSlice([]Monitor, alloc, try query(alloc, path, "j/monitors"), .{ .ignore_unknown_fields = true });
     const workspaces = try std.json.parseFromSlice([]Workspace, alloc, try query(alloc, path, "j/workspaces"), .{ .ignore_unknown_fields = true });
     var classes: std.StringHashMap([]const u8) = .init(alloc);
@@ -425,25 +522,15 @@ fn snapshot(alloc: Allocator, path: []const u8, rules: Rules) ![]const u8 {
         const workspace = by_id.get(id);
         const title = if (workspace) |w| (if (w.windows > 0) w.lastwindowtitle else "") else "";
         const class = if (workspace) |w| (if (w.windows > 0) classes.get(w.lastwindow) else null) else null;
-        var entry: std.json.ObjectMap = .{};
-        const rewritten = try rewrite(alloc, title, rules);
-        const text = if (class) |name| try apply(alloc, name, rules.classes, rewritten) orelse rewritten else rewritten;
-        try entry.put(alloc, "text", .{ .string = text });
-        try entry.put(alloc, "tooltip", .{ .string = title });
-        // The widget shows the app icon before "title" and falls back to "text".
-        if (class) |name| {
-            try entry.put(alloc, "class", .{ .string = name });
-            try entry.put(alloc, "title", .{ .string = rewritten });
-        }
-        try titles.put(alloc, monitor.name, .{ .object = entry });
+        try putTitle(alloc, &titles, monitor.name, title, class, rules);
     }
     return std.json.Stringify.valueAlloc(alloc, .{ .active = std.json.Value{ .object = active }, .occupied = occupied.items, .titles = std.json.Value{ .object = titles } }, .{});
 }
 
-fn publish(path: []const u8, rules: Rules, last: *?[]const u8) !void {
+fn publish(backend: Backend, rules: Rules, last: *?[]const u8) !void {
     var arena = std.heap.ArenaAllocator.init(heap);
     defer arena.deinit();
-    const value = try snapshot(arena.allocator(), path, rules);
+    const value = try backend.snapshot(arena.allocator(), rules);
     if (last.*) |previous| {
         if (std.mem.eql(u8, previous, value)) return;
     }
@@ -454,11 +541,13 @@ fn publish(path: []const u8, rules: Rules, last: *?[]const u8) !void {
     last.* = copy;
 }
 
-fn session(command_path: []const u8, event_path: []const u8, rules_path: [:0]const u8, rules: *RuleSet, watcher: RuleWatcher, last: *?[]const u8) !void {
-    const fd = try connect(event_path, try milliseconds() + 3000);
+fn session(backend: Backend, rules_path: [:0]const u8, rules: *RuleSet, watcher: RuleWatcher, last: *?[]const u8) !void {
+    const connect_deadline = try milliseconds() + 3000;
+    const fd = try connect(backend.event_path, connect_deadline);
     defer _ = c.close(fd);
+    if (backend.umbriel) try sendAll(fd, umbriel_subscribe, connect_deadline);
     if (try watcher.changed()) _ = reloadRules(rules_path, rules);
-    try publish(command_path, rules.items, last);
+    try publish(backend, rules.items, last);
     var pending: std.ArrayList(u8) = .empty;
     defer pending.deinit(heap);
     var buffer: [8192]u8 = undefined;
@@ -477,7 +566,7 @@ fn session(command_path: []const u8, event_path: []const u8, rules_path: [:0]con
         if (reload_at) |deadline| {
             if (try milliseconds() >= deadline) {
                 reload_at = null;
-                if (reloadRules(rules_path, rules)) try publish(command_path, rules.items, last);
+                if (reloadRules(rules_path, rules)) try publish(backend, rules.items, last);
             }
         }
         if (pollfds[0].revents == 0) continue;
@@ -491,13 +580,7 @@ fn session(command_path: []const u8, event_path: []const u8, rules_path: [:0]con
         var start: usize = 0;
         while (std.mem.indexOfScalarPos(u8, pending.items, start, '\n')) |end| {
             const line = pending.items[start..end];
-            const name = line[0 .. std.mem.indexOf(u8, line, ">>") orelse line.len];
-            for (events) |event| {
-                if (std.mem.eql(u8, name, event)) {
-                    try publish(command_path, rules.items, last);
-                    break;
-                }
-            }
+            if (backend.relevant(line)) try publish(backend, rules.items, last);
             start = end + 1;
         }
         const remaining = pending.items.len - start;
