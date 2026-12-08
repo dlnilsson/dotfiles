@@ -1,7 +1,7 @@
 local function attach(source, glyph, onClick)
     local colors = {
         tailscale = "#88c0d0",
-        netbird = "#a3be8c",
+        appgate = "#b48ead",
         disconnected = "#4c566a",
         unavailable = "#bf616a",
         pending = "#d08770",

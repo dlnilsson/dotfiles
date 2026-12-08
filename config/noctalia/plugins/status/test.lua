@@ -9,7 +9,7 @@ local decoded = {
     idle = { text = "", tooltip = "No action required", class = "idle" },
     malformed = { text = 123 },
     tailscale = { text = "tailscale", tooltip = "Tailscale: test tailnet", class = "tailscale" },
-    netbird = { text = "netbird", tooltip = "NetBird connected", class = "netbird" },
+    appgate = { text = "appgate", tooltip = "Appgate SDP running", class = "appgate" },
     disconnected = { text = "off", tooltip = "No VPN active", class = "disconnected" },
     reviews = { text = "\u{f296} 2", tooltip = "group/project!1  Fix", class = "pending" },
     noreviews = { text = "", tooltip = "No open MRs awaiting review", class = "none" },
@@ -124,10 +124,13 @@ service.update()
 assert(#calls == 8, "agent and VPN polling must not rerun the 60-second usage poll")
 complete(6, "idle")
 complete(7, "waiting")
-complete(8, "netbird")
+complete(8, "appgate")
 assert(not codex.visible and not secondMonitor.visible)
 assert(claude.visible and claude.tree.props.fill == "#ebcb8b")
-assert(vpn.tree.children[1].props.color == "#a3be8c")
+assert(vpn.tree.children[1].props.color == "#b48ead")
+vpn.tree.props.onClick()
+assert(calls[#calls].argv[3]:find("window%-focus"), "clicking appgate must focus its window")
+table.remove(calls)
 
 now = 30
 service.update()

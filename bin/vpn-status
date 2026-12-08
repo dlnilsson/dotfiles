@@ -7,9 +7,9 @@ if tailscale status &>/dev/null; then
     exit 0
 fi
 
-# Check netbird
-if netbird status &>/dev/null; then
-    echo '{"text":"netbird","tooltip":"NetBird connected","class":"netbird"}'
+# Check Appgate SDP
+if pgrep -x appgate-ui &>/dev/null; then
+    echo '{"text":"appgate","tooltip":"Appgate SDP running","class":"appgate"}'
     exit 0
 fi
 
