@@ -18,8 +18,55 @@ workspace = [
 mod_key = "Super"
 autostart = ["noctalia"]
 
+
+[appearance]
+prefer_no_csd = true
+border_width = 2
+corner_radius = 10
+
+[appearance.blur]
+enabled = true
+optimized = true
+passes = 2
+radius = 3
+noise = 0.02
+brightness = 0.9
+contrast = 0.9
+saturation = 1.1
+
+
+# Blur all windows
+[[window_rule]]
+blur = true
+blur_optimized = true
+
+# Float Noctalia's settings window
+[[window_rule]]
+match.app_id = "^dev.noctalia.Noctalia$"
+default_floating = true
+# default_size = [1020, 900]
+
+# Float Zen's "Little Zen" popup window, centered
+[[window_rule]]
+match.app_id = "^app[.]zen_browser[.]zen$"
+match.title = "Little Zen$"
+default_floating = true
+default_position = { x = 0, y = 0, anchor = "center" }
+
+
+[[layer_rule]]
+match.namespace = "^noctalia-(bar-[^\"]+|notification|dock|panel|attached-panel|osd)$"
+blur = true
+blur_ignore_alpha = 0.6
+blur_optimized = false
+
+
 [layout]
 mode = "dwindle"
+# Focus the window under the pointer
+[input.focus]
+follows_mouse = "always" #"sloppy"
+
 
 [keybinds]
 "Mod+Return" = { action = "spawn $HOME/.local/bin/kitty", repeat = false }
