@@ -67,6 +67,11 @@ mode = "dwindle"
 [input.focus]
 follows_mouse = "always" #"sloppy"
 
+# EurKEY on the Dygma Defy; other keyboards keep the default layout
+[[input.device]]
+name = "DYGMA DEFY Keyboard"
+layout = "eu"
+
 
 [keybinds]
 "Mod+Return" = { action = "spawn $HOME/.local/bin/kitty", repeat = false }
