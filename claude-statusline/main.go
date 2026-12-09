@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/charmbracelet/lipgloss"
+	"github.com/muesli/termenv"
 )
 
 // statusInput
@@ -108,6 +109,9 @@ var (
 )
 
 func main() {
+	// stdout is a pipe to Claude Code, so lipgloss would detect no color; force 256-color.
+	lipgloss.SetColorProfile(termenv.ANSI256)
+
 	input, err := io.ReadAll(os.Stdin)
 	if err != nil {
 		os.Exit(1)
