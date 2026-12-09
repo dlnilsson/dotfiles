@@ -71,6 +71,12 @@ match.title = "Little Zen$"
 default_floating = true
 default_position = { x = 0, y = 0, anchor = "center" }
 
+# Noctalia screen-share picker: float, centered
+[[window_rule]]
+match.app_id = "^dev[.]noctalia[.]UmbrielSharePicker$"
+default_floating = true
+default_position = { x = 0, y = 0, anchor = "center" }
+
 # Firefox/Zen extension popups ("Extension: (Bitwarden ...)"): float, 800x600, centered.
 [[window_rule]]
 match.app_id = "^(app[.]zen_browser[.]zen|firefox|org[.]mozilla[.]firefox)$"
