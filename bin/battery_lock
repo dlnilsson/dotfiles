@@ -25,13 +25,13 @@ elif (( percent <= 20 )); then
 fi
 
 printf '%s\t%s\n' "$color" "$glyph $percent% ($state)"
-wlan=$(cat /sys/class/net/wlan0/operstate | tr -d '\n' | sed 's/^[[:space:]]*//; s/[[:space:]]*$//' | tr '[:lower:]' '[:upper:]')
+wlan=$(cat /sys/class/net/wlp0s20f3/operstate | tr -d '\n' | sed 's/^[[:space:]]*//; s/[[:space:]]*$//' | tr '[:lower:]' '[:upper:]')
 
 # Usage:
 #   echo "$(wifi_strength)"        # defaults to wlan0
 #   echo "$(wifi_strength wlp2s0)" # specific interface
 wifi_strength() {
-  local ifname="${1:-wlan0}"
+  local ifname="${1:-wlp0s20f3}"
   local rssi pct bars
 
   rssi="$(iw dev "$ifname" link 2>/dev/null | awk '/signal:/ {print $2; exit}')"
@@ -53,4 +53,3 @@ wifi_strength() {
 }
 
 printf '%s\t%s\n' "#D8DEE9" "WLAN0 $wlan  $(wifi_strength)"
-
