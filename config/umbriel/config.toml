@@ -16,8 +16,26 @@ workspace = [
 
 [general]
 mod_key = "Super"
-autostart = ["noctalia"]
+autostart = ["noctalia", "/home/daniel/.dotfiles/bin/clamshell watch"]
 
+# Clamshell: disable eDP-1 when an external monitor is connected
+[events]
+lid_close = "/home/daniel/.dotfiles/bin/clamshell"
+lid_open = "/home/daniel/.dotfiles/bin/clamshell"
+
+# Fixed 1-10: the default dynamic model always appends an empty workspace.
+# No wildcard output section exists, so list each monitor.
+[output."LG Electronics LG ULTRAGEAR 011NTLE3V064"]
+workspaces = 10
+
+[output."AOC CU34E4CV ZO0RBHA000849"]
+workspaces = 10
+
+[output."AOC CU34E4CV ZO0RBHA000861"]
+workspaces = 10
+
+[output.eDP-1]
+workspaces = 10
 
 [appearance]
 prefer_no_csd = true

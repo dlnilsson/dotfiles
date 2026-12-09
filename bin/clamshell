@@ -35,9 +35,26 @@ disable_edp() {
   if [[ $backend == hyprland ]]; then
     hyprctl eval 'hl.monitor({ output = "eDP-1", disabled = true })'
   else
+    move_edp_windows
     umbriel msg output-disable eDP-1
   fi
 }
+
+# Umbriel would append eDP-1's populated workspaces to the external output as
+# extra workspaces; move the windows into the same-numbered ones there first.
+move_edp_windows() {
+  local ext focused id ws
+  ext=$(monitors_json | jq -r 'first(.[] | select(.enabled and .name != "eDP-1") | .name)')
+  focused=$(umbriel focused-window --json 2>/dev/null | jq -r '.id // empty')
+  umbriel windows --json | jq -r --argjson ws "$(umbriel workspaces --json)" "$EDP_WINDOWS_JQ" |
+    while IFS=$'\t' read -r id ws; do
+      umbriel msg window-focus "$id" && umbriel msg window-move-to-workspace-silent "$ws" --output "$ext"
+    done
+  [[ -n $focused ]] && umbriel msg window-focus "$focused"
+}
+# "<window id>\t<workspace name>" for eDP-1 windows, skipping scratchpad ones
+EDP_WINDOWS_JQ='(INDEX($ws[]; .id) | map_values(.name)) as $names
+  | .[] | select(.output == "eDP-1" and .scratchpad == "") | "\(.id)\t\($names[.workspace])"'
 
 edp_enabled() {
   monitors_json | jq -e 'any(.[]; .enabled and .name == "eDP-1")' >/dev/null

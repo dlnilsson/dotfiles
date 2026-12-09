@@ -228,6 +228,12 @@ enabled = true
 [lockscreen_widgets.widget."lockscreen-login-box@DP-1"]
 type = "login_box"
 output = "DP-1"
+cx = 1720.0
+cy = 1240.0
+box_width = 810.0
+box_height = 82.0
+placement_width = 3440.0
+placement_height = 1440.0
 
 [lockscreen_widgets.widget."lockscreen-login-box@DP-1".settings]
 background_color = "surface_container"
@@ -239,6 +245,12 @@ show_media = false
 [lockscreen_widgets.widget."lockscreen-login-box@DP-2"]
 type = "login_box"
 output = "DP-2"
+cx = 1720.0
+cy = 1240.0
+box_width = 810.0
+box_height = 82.0
+placement_width = 3440.0
+placement_height = 1440.0
 
 [lockscreen_widgets.widget."lockscreen-login-box@DP-2".settings]
 background_color = "surface_container"
@@ -250,6 +262,12 @@ show_media = false
 [lockscreen_widgets.widget."lockscreen-login-box@eDP-1"]
 type = "login_box"
 output = "eDP-1"
+cx = 960.0
+cy = 1000.0
+box_width = 810.0
+box_height = 82.0
+placement_width = 1920.0
+placement_height = 1200.0
 
 [lockscreen_widgets.widget."lockscreen-login-box@eDP-1".settings]
 background_color = "surface_container"
@@ -261,6 +279,12 @@ show_media = false
 [lockscreen_widgets.widget."lockscreen-login-box@FALLBACK"]
 type = "login_box"
 output = "FALLBACK"
+cx = 960.0
+cy = 880.0
+box_width = 810.0
+box_height = 82.0
+placement_width = 1920.0
+placement_height = 1080.0
 
 [lockscreen_widgets.widget."lockscreen-login-box@FALLBACK".settings]
 background_color = "surface_container"
