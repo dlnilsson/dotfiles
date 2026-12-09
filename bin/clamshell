@@ -53,6 +53,15 @@ active_res() {
   monitors_json | jq -r '.[] | select(.enabled) | "\(.name): \(.width)x\(.height) at \(.hz)hz"'
 }
 
+# Umbriel has no monitor-removed hook: watch output changes and re-enable eDP-1
+# when the last enabled output goes away. An empty list tells us nothing.
+if [[ "${1:-}" == watch ]]; then
+  umbriel subscribe outputs | while read -r event; do
+    jq -e '.data | length > 0 and all(.[]; .enabled | not)' <<<"$event" >/dev/null && enable_edp
+  done
+  exit 0
+fi
+
 if [[ "${1:-}" == toggle ]]; then
   if edp_enabled; then
     # Never disable the only display.
