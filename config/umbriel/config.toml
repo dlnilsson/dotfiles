@@ -71,6 +71,18 @@ match.title = "Little Zen$"
 default_floating = true
 default_position = { x = 0, y = 0, anchor = "center" }
 
+# Picture-in-Picture: floating, pinned, top-right, no decorations.
+# After the global blur rule so blur = false wins.
+[[window_rule]]
+match.title = "^(Picture in Picture|Picture-in-Picture)$"
+default_pinned = true # opens floating and pinned
+default_position = { x = 2, y = 10, anchor = "top_right" }
+opacity = 1.0
+blur = false
+border_width = 0
+corner_radius = 0
+shadow = false
+
 
 [[layer_rule]]
 match.namespace = "^noctalia-(bar-[^\"]+|notification|dock|panel|attached-panel|osd)$"
