@@ -1,0 +1,25 @@
+#!/bin/bash
+# Take tailscale down while Appgate's VPN (tun* interface) is up, bring it back up after.
+# Note: tailscale0 does not match tun*, so it is not mistaken for Appgate.
+
+vpn_state() { compgen -G '/sys/class/net/tun*' >/dev/null && echo up || echo down; }
+
+# On start, only act if the VPN is already up; never force tailscale up.
+was=down
+check() {
+    now=$(vpn_state)
+    [[ $now == "$was" ]] && return
+    was=$now
+    if [[ $now == up ]]; then
+        echo "appgate up: tailscale down"
+        notify-send -e -a appgate-tailscale "Appgate connected" "tailscale down"
+        tailscale down
+    else
+        echo "appgate down: tailscale up"
+        notify-send -e -a appgate-tailscale "Appgate disconnected" "tailscale up"
+        tailscale up
+    fi
+}
+
+check
+ip -o monitor link | while read -r _; do check; done

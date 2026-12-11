@@ -1,0 +1,9 @@
+[Unit]
+Description=Take tailscale down while Appgate VPN is connected
+
+[Service]
+ExecStart=%h/.dotfiles/bin/appgate-tailscale
+Restart=on-failure
+
+[Install]
+WantedBy=default.target
