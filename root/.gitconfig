@@ -7,6 +7,9 @@
 [includeIf "gitdir:~/dev/"]
 	path = ~/dev/.config/work/.gituser-work
 
+# Machine-local, uncommitted config (e.g. work url insteadOf rewrites) lives in
+# ~/.config/git/config, which git also reads as global config.
+
 [column]
 	ui = auto
 [branch]
