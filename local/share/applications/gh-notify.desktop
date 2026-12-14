@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=GitHub notifications
+Comment=gh notify in kitty
+Exec=/home/daniel/.local/bin/kitty --class gh-notify --hold gh notify
+Terminal=false
+Categories=Development;
+Keywords=github;gh;notify;notifications;review;pr;
+Icon=mail-unread
