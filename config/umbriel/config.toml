@@ -23,19 +23,23 @@ autostart = ["noctalia", "/home/daniel/.dotfiles/bin/clamshell watch"]
 lid_close = "/home/daniel/.dotfiles/bin/clamshell"
 lid_open = "/home/daniel/.dotfiles/bin/clamshell"
 
-# Fixed 1-10: the default dynamic model always appends an empty workspace.
+# Only the named 1-10 above: "global" holds no per-output (anonymous) workspaces,
+# which would otherwise double up when clamshell moves eDP-1's onto an external.
 # No wildcard output section exists, so list each monitor.
 [output."LG Electronics LG ULTRAGEAR 011NTLE3V064"]
-workspaces = 10
+workspaces = "global"
 
 [output."AOC CU34E4CV ZO0RBHA000849"]
-workspaces = 10
+workspaces = "global"
 
 [output."AOC CU34E4CV ZO0RBHA000861"]
-workspaces = 10
+workspaces = "global"
+
+[output."Dell Inc. DELL P2425D 2J2ZZB4"]
+workspaces = "global"
 
 [output.eDP-1]
-workspaces = 10
+workspaces = "global"
 
 [appearance]
 prefer_no_csd = true
