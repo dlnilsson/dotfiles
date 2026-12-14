@@ -148,7 +148,7 @@ layout = "eu"
 "Mod+O" = { action = 'spawn "$HOME/.dotfiles/bin/noctalia-ykman"', repeat = false }
 "Alt+Tab" = { action = "spawn noctalia msg window-switcher hold", repeat = false }
 "Alt+Shift+Tab" = { action = "spawn noctalia msg window-switcher hold reverse", repeat = false }
-"Print" = { action = "spawn noctalia msg screenshot-region --copy-to-clipboard --no-save-to-file", repeat = false }
+"Print" = { action = "spawn noctalia msg screenshot-region --copy-to-clipboard --no-save-to-file --annotate", repeat = false }
 "Mod+L" = { action = "spawn noctalia msg session lock", repeat = false }
 # "Mod+Escape" = { action = "session-quit", repeat = false }
 "Mod+Shift+Escape" = { action = "shortcuts-inhibit-toggle", allow_when_inhibited = true, repeat = false }
