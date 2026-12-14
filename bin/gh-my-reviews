@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Noctalia status source: open GitHub PRs requesting my review.
+# Output: {"text": "...", "tooltip": "...", "class": "..."}
+
+timeout 20 gh search prs --review-requested=@me --state=open \
+	--json repository,number,title --limit 100 |
+	jq -c '
+  length as $total |
+  if $total == 0 then
+    {text: "", tooltip: "No open PRs awaiting review", class: "none"}
+  else
+    {
+      text: " \($total)",
+      tooltip: ([.[] | "\(.repository.nameWithOwner)#\(.number)  \(.title)"] | join("\r")),
+      class: "pending"
+    }
+  end
+'

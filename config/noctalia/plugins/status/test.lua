@@ -13,6 +13,7 @@ local decoded = {
     disconnected = { text = "off", tooltip = "No VPN active", class = "disconnected" },
     reviews = { text = "\u{f296} 2", tooltip = "group/project!1  Fix", class = "pending" },
     noreviews = { text = "", tooltip = "No open MRs awaiting review", class = "none" },
+    prs = { text = "\u{f09b} 1", tooltip = "owner/repo#1  Fix", class = "pending" },
 }
 local host = {
     setUpdateInterval = function(ms) assert(ms == 1000) end,
@@ -83,30 +84,37 @@ end
 
 local service = loadEntry("service.luau")
 local usage, codex, claude = widget("ef-usage"), widget("codex"), widget("claude")
-local vpn, glab = widget("vpn"), widget("glab")
+local vpn, glab, gh = widget("vpn"), widget("glab"), widget("gh")
 local secondMonitor = widget("codex")
-assert(not usage.visible and not codex.visible and not claude.visible and not glab.visible)
+assert(not usage.visible and not codex.visible and not claude.visible and not glab.visible and not gh.visible)
 
 service.update()
-assert(#calls == 5)
+assert(#calls == 6)
 assert(calls[1].argv[1] == "~/.dotfiles/bin/waybar-ef-usage")
 assert(calls[2].argv[1] == "~/.dotfiles/bin/codex-status")
 assert(calls[3].argv[1] == "~/.dotfiles/bin/claude-status")
 assert(calls[4].argv[1] == "~/.dotfiles/bin/vpn-status")
 assert(calls[5].argv[1] == "~/.dotfiles/bin/glab-my-reviews")
+assert(calls[6].argv[1] == "~/.dotfiles/bin/gh-my-reviews")
 now = 10
 service.update()
-assert(#calls == 5, "polls must not overlap while a script is running")
+assert(#calls == 6, "polls must not overlap while a script is running")
 complete(1, "usage")
 complete(2, "waiting")
 complete(3, "idle")
 complete(4, "tailscale")
 complete(5, "reviews")
+complete(6, "prs")
 assert(glab.visible and glab.tree.children[1].props.text == "\u{f296} 2")
 assert(glab.tree.children[1].props.color == "#d08770")
 assert(glab.tooltip == "group/project!1  Fix")
 glab.tree.props.onClick()
 assert(calls[#calls].argv[1] == "xdg-open")
+table.remove(calls)
+assert(gh.visible and gh.tree.children[1].props.text == "\u{f09b} 1")
+assert(gh.tooltip == "owner/repo#1  Fix")
+gh.tree.props.onClick()
+assert(calls[#calls].argv[1] == "kitty" and calls[#calls].argv[4] == "notify")
 table.remove(calls)
 assert(usage.visible and usage.tree.children[2].props.text == "18.8M")
 assert(usage.tooltip == "OpenAI: 18.8M")
@@ -121,10 +129,10 @@ assert(vpn.tooltip == "Tailscale: test tailnet")
 
 now = 20
 service.update()
-assert(#calls == 8, "agent and VPN polling must not rerun the 60-second usage poll")
-complete(6, "idle")
-complete(7, "waiting")
-complete(8, "appgate")
+assert(#calls == 9, "agent and VPN polling must not rerun the 60-second usage poll")
+complete(7, "idle")
+complete(8, "waiting")
+complete(9, "appgate")
 assert(not codex.visible and not secondMonitor.visible)
 assert(claude.visible and claude.tree.props.fill == "#ebcb8b")
 assert(vpn.tree.children[1].props.color == "#b48ead")
@@ -134,23 +142,23 @@ table.remove(calls)
 
 now = 30
 service.update()
-assert(#calls == 10, "VPN must wait for its 15-second interval")
-complete(9, "idle")
+assert(#calls == 11, "VPN must wait for its 15-second interval")
 complete(10, "idle")
+complete(11, "idle")
 now = 35
 service.update()
-assert(#calls == 11 and calls[11].argv[1] == "~/.dotfiles/bin/vpn-status")
-complete(11, "disconnected")
+assert(#calls == 12 and calls[12].argv[1] == "~/.dotfiles/bin/vpn-status")
+complete(12, "disconnected")
 assert(vpn.visible and vpn.tree.children[1].props.text == "off")
 assert(vpn.tree.children[1].props.color == "#4c566a")
 
 now = 60
 service.update()
-assert(#calls == 15)
-complete(12, "malformed")
-complete(13, "invalid JSON")
-complete(14, "", 1)
+assert(#calls == 16)
+complete(13, "malformed")
+complete(14, "invalid JSON")
 complete(15, "", 1)
+complete(16, "", 1)
 assert(usage.visible and usage.tree.children[2].props.text == "?")
 assert(usage.tooltip:find("unavailable"))
 assert(not codex.visible and not claude.visible)
@@ -158,33 +166,36 @@ assert(vpn.visible and vpn.tree.children[1].props.text == "?")
 
 now = 120
 service.update()
-complete(16, "usage")
-complete(17, "waiting")
-complete(18, "idle")
-complete(19, "tailscale")
-assert(calls[20].argv[1] == "~/.dotfiles/bin/glab-my-reviews", "GitLab must wait for its 120-second interval")
-complete(20, "noreviews")
+complete(17, "usage")
+complete(18, "waiting")
+complete(19, "idle")
+complete(20, "tailscale")
+assert(calls[21].argv[1] == "~/.dotfiles/bin/glab-my-reviews", "GitLab must wait for its 120-second interval")
+complete(21, "noreviews")
+assert(calls[22].argv[1] == "~/.dotfiles/bin/gh-my-reviews", "GitHub must wait for its 120-second interval")
+complete(22, "noreviews")
+assert(not gh.visible, "GitHub must hide when there are no reviews")
 assert(usage.tree.children[2].props.text == "18.8M" and codex.visible)
 assert(not glab.visible, "GitLab must hide when there are no reviews")
-print("PASS: shared polls, intervals, agent styling, VPN states, GitLab reviews, invalid output, and recovery")
+print("PASS: shared polls, intervals, agent styling, VPN states, GitLab/GitHub reviews, invalid output, and recovery")
 
 files["/run/user/test/power_saver_state"] = "powersave\n"
 now = 130
 service.update()
-assert(#calls == 20, "power saver must stretch every poll interval")
+assert(#calls == 22, "power saver must stretch every poll interval")
 now = 180
 service.update()
-assert(#calls == 22 and calls[21].argv[1] == "~/.dotfiles/bin/codex-status"
-    and calls[22].argv[1] == "~/.dotfiles/bin/claude-status", "agent polls must run every 60 seconds in power saver")
-complete(21, "idle")
-complete(22, "idle")
+assert(#calls == 24 and calls[23].argv[1] == "~/.dotfiles/bin/codex-status"
+    and calls[24].argv[1] == "~/.dotfiles/bin/claude-status", "agent polls must run every 60 seconds in power saver")
+complete(23, "idle")
+complete(24, "idle")
 files["/run/user/test/power_saver_state"] = "performance\n"
 now = 181
 service.update()
-assert(#calls == 24 and calls[23].argv[1] == "~/.dotfiles/bin/waybar-ef-usage"
-    and calls[24].argv[1] == "~/.dotfiles/bin/vpn-status", "leaving power saver must restore the normal intervals")
-complete(23, "usage")
-complete(24, "tailscale")
+assert(#calls == 26 and calls[25].argv[1] == "~/.dotfiles/bin/waybar-ef-usage"
+    and calls[26].argv[1] == "~/.dotfiles/bin/vpn-status", "leaving power saver must restore the normal intervals")
+complete(25, "usage")
+complete(26, "tailscale")
 print("PASS: power saver stretches status polls and leaving it restores them")
 
 local feed = loadEntry("workspace-service.luau")

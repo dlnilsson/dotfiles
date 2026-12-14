@@ -30,6 +30,10 @@ id = "glab"
 entry = "glab.luau"
 
 [[widget]]
+id = "gh"
+entry = "gh.luau"
+
+[[widget]]
 id = "powermode"
 entry = "powermode.luau"
 

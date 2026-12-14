@@ -4,6 +4,7 @@ local sources = {
     { id = "claude", script = "claude-status", interval = 10 },
     { id = "vpn", script = "vpn-status", interval = 15 },
     { id = "glab", script = "glab-my-reviews", interval = 120 },
+    { id = "gh", script = "gh-my-reviews", interval = 120 },
 }
 local pending = {}
 local lastPoll = {}

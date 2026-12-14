@@ -141,6 +141,7 @@ end = [
     "vpn",
     "spacer",
     "glab",
+    "gh",
     "workspaces",
     "spacer",
     "powermode",
@@ -617,6 +618,9 @@ type = "dln/status:vpn"
 
 [widget.glab]
 type = "dln/status:glab"
+
+[widget.gh]
+type = "dln/status:gh"
 
 [widget.powermode]
 type = "dln/status:powermode"
