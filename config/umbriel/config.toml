@@ -89,6 +89,18 @@ default_floating = true
 default_floating_size_px = { width = 800, height = 600 }
 default_position = { x = 0, y = 0, anchor = "center" }
 
+# gh notify from the noctalia GitHub widget: float, centered, same size as ef-usage in hyprland.
+[[window_rule]]
+match.app_id = "^gh-notify$"
+default_floating = true
+default_floating_size_px = { width = 1386, height = 749 }
+default_position = { x = 0, y = 0, anchor = "center" }
+
+# Appgate SDP client: open hidden in the default scratchpad (Mod+Space toggles it).
+[[window_rule]]
+match.app_id = "^appgate$"
+default_scratchpad = "default"
+
 # Picture-in-Picture: floating, pinned, top-right, no decorations.
 # After the global blur rule so blur = false wins.
 [[window_rule]]
@@ -122,8 +134,13 @@ layout = "eu"
 
 
 [keybinds]
+"Mod+Shift+Space" = "window-move-to-scratchpad"
+"Mod+Space" = "scratchpad-toggle"
+"Mod+Ctrl+Space" = "window-restore-from-scratchpad"
+"Mod+Tab" = "scratchpad-focus-next"
+
 "Mod+Return" = { action = "spawn $HOME/.local/bin/kitty", repeat = false }
-"Mod+Tab" = { action = "spawn $HOME/.local/bin/kitten panel --toggle-visibility --single-instance --instance-group=quick-access --edge=top --layer=overlay --lines=25 --app-id=kitty-quick-access --focus-policy=exclusive --exclusive-zone=-1 --override-exclusive-zone --override=background_opacity=1.0", repeat = false }
+"Mod+Escape" = {     action = "spawn $HOME/.local/bin/kitten panel --toggle-visibility --single-instance --instance-group=quick-access --edge=top --layer=overlay --lines=25 --app-id=kitty-quick-access --focus-policy=exclusive --exclusive-zone=-1 --override-exclusive-zone --override=background_opacity=1.0", repeat = false }
 "Mod+D" = { action = "spawn noctalia msg panel-toggle launcher", repeat = false }
 "Mod+T" = { action = "spawn noctalia msg panel-toggle control-center notifications", repeat = false }
 "Mod+K" = { action = "spawn noctalia msg notification-show \"$(date '+%H:%M %A')\"", repeat = false }
@@ -133,7 +150,7 @@ layout = "eu"
 "Alt+Shift+Tab" = { action = "spawn noctalia msg window-switcher hold reverse", repeat = false }
 "Print" = { action = "spawn noctalia msg screenshot-region --copy-to-clipboard --no-save-to-file", repeat = false }
 "Mod+L" = { action = "spawn noctalia msg session lock", repeat = false }
-"Mod+Escape" = { action = "session-quit", repeat = false }
+# "Mod+Escape" = { action = "session-quit", repeat = false }
 "Mod+Shift+Escape" = { action = "shortcuts-inhibit-toggle", allow_when_inhibited = true, repeat = false }
 
 "Mod+Shift+Q" = { action = "window-close", repeat = false }
