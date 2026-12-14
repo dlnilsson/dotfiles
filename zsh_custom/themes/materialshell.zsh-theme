@@ -11,6 +11,9 @@ eval grey=$fg[grey]
 ZSH_THEME_DOCKER_PROMPT_SHA_BEFORE="%{$white%}[%{$cyan%}"
 ZSH_THEME_DOCKER_PROMPT_SHA_AFTER="%{$white%}]"
 
+# terminal title: only show user@host over ssh
+[[ -z $SSH_CONNECTION ]] && ZSH_THEME_TERM_TITLE_IDLE="%~"
+
 # PROMPT='$(_user_host)${_current_dir}$(git_prompt_info)
 PROMPT='${_current_dir}$(git_prompt_info)
 %{$white%}>%{$reset_color%} '
