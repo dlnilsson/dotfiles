@@ -53,3 +53,5 @@ staticcheck.conf
 *.Rproj
 .codex
 .tgrep/
+.pnpm-store/
+gai.conf
