@@ -1,0 +1,11 @@
+#!/bin/bash
+# Load the work SSH key (~/.ssh/appgate) into the agent using the passphrase stored in the login keyring.
+# Store it once with: secret-tool store --label='SSH work key' ssh appgate
+
+# ssh-add re-invokes this script as its askpass helper.
+if [ -n "$SSH_ADD_KEYRING_ASKPASS" ]; then
+    exec secret-tool lookup ssh appgate
+fi
+
+SSH_ADD_KEYRING_ASKPASS=1 SSH_ASKPASS="$0" SSH_ASKPASS_REQUIRE=force \
+    exec ssh-add "$HOME/.ssh/appgate" </dev/null

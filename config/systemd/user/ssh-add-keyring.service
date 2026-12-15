@@ -1,0 +1,13 @@
+[Unit]
+Description=Load work SSH key with passphrase from login keyring
+After=gcr-ssh-agent.socket gnome-keyring-daemon.service
+
+[Service]
+Type=oneshot
+Environment=SSH_AUTH_SOCK=%t/gcr/ssh
+ExecStart=%h/.dotfiles/bin/ssh-add-keyring
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target
