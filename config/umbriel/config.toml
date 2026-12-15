@@ -159,7 +159,8 @@ layout = "eu"
 "Mod+B" = { action = "window-toggle-floating", repeat = false }
 "Mod+F" = { action = "window-toggle-fullscreen", repeat = false }
 "Mod+Y" = { action = "window-toggle-pinned", repeat = false }
-"Mod+G" = { action = "overview-toggle", repeat = false }
+"Mod+G" = { action = "overview-toggle spread", repeat = false }
+"Mod+MouseForward" = { action = "overview-toggle spread", repeat = false }
 "Mod+E" = { action = "layout-toggle-split", repeat = false }
 "Mod+Period" = { action = "layout-toggle-split", repeat = false }
 "Mod+Shift+Comma" = "window-swap-left"
