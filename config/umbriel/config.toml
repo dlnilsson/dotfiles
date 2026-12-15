@@ -16,6 +16,7 @@ workspace = [
 
 [general]
 mod_key = "Super"
+show_cheatsheet = false
 autostart = ["noctalia", "/home/daniel/.dotfiles/bin/clamshell watch"]
 
 # Clamshell: disable eDP-1 when an external monitor is connected
