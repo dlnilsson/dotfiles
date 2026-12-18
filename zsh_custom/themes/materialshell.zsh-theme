@@ -14,6 +14,15 @@ ZSH_THEME_DOCKER_PROMPT_SHA_AFTER="%{$white%}]"
 # terminal title: only show user@host over ssh
 [[ -z $SSH_CONNECTION ]] && ZSH_THEME_TERM_TITLE_IDLE="%~"
 
+# title: show ~/wt/<name> as 🌳<name>; must run before omz_termsupport_precmd
+function _wt_title() {
+  [[ -n $SSH_CONNECTION ]] && return
+  local dir=${(%):-%~}
+  dir=${dir/#\~\/wt\//🌳}
+  ZSH_THEME_TERM_TITLE_IDLE=${dir//\%/%%}
+}
+precmd_functions=(_wt_title $precmd_functions)
+
 # PROMPT='$(_user_host)${_current_dir}$(git_prompt_info)
 PROMPT='${_current_dir}$(git_prompt_info)
 %{$white%}>%{$reset_color%} '
