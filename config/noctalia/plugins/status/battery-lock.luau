@@ -2,8 +2,9 @@
 local REFRESH_SECONDS = 30
 
 -- Prints nothing and exits non-zero when the AC adapter is online.
-local COMMAND = '[ "$(cat /sys/class/power_supply/AC/online 2>/dev/null)" = 0 ] && exec "$HOME/.dotfiles/bin/battery_lock"'
+-- local COMMAND = '[ "$(cat /sys/class/power_supply/AC/online 2>/dev/null)" = 0 ] && exec "$HOME/.dotfiles/bin/battery_lock"'
 
+local COMMAND = 'exec "$HOME/.dotfiles/bin/battery_lock"'
 local lines = {}
 local pending = false
 local tick = 0
