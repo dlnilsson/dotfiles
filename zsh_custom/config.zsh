@@ -1,5 +1,5 @@
 export GOPATH=$HOME/go
-export GOBIN=$GOPATH/bin
+# export GOBIN=$GOPATH/bin
 export PATH=$PATH:/usr/local/go/bin
 export PATH=$GOPATH/bin:$PATH
 export PATH=$HOME/.dotfiles/bin:$PATH
