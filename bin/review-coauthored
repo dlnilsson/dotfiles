@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Browse commits with a Co-Authored-By trailer in delta's TUI.
+# delta tui needs a real diff stream, so use `git log -p` rather than a custom --format.
+# Extra args go to git log, e.g. review-coauthored --grep='Claude' --since=2.weeks
+
+set -euo pipefail
+
+git log -p -i --grep='^Co-Authored-By:' "$@" |
+	delta tui

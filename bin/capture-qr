@@ -5,14 +5,8 @@
 wait_for_rofi_to_close() {
   # Wait up to ~2 seconds for the rofi layer to disappear
   for _ in {1..40}; do
-    if ! hyprctl -j layers 2>/dev/null \
-      | jq -e '
-        to_entries[]
-        | .value.levels
-        | to_entries[]
-        | .value[]
-        | select(.namespace == "rofi")
-      ' >/dev/null 2>&1; then
+    if ! umbriel layers --json 2>/dev/null \
+      | jq -e '.[] | select(.namespace == "rofi")' >/dev/null 2>&1; then
       # Small extra delay to let fade-out finish
       sleep 0.25
       return
