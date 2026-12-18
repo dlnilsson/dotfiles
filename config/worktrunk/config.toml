@@ -1,5 +1,7 @@
 skip-commit-generation-prompt = true
 
+worktree-path = "~/wt/{{ repo }}/{{ branch | sanitize }}"
+
 [aliases]
 recent = "git recent {{ args }}"
 swtich = "wt switch {{ args }}"
