@@ -9,7 +9,7 @@ require (
 	github.com/charmbracelet/x/ansi v0.11.6
 	github.com/charmbracelet/x/term v0.2.2
 	github.com/spf13/cobra v1.10.2
-	golang.org/x/text v0.3.8
+	golang.org/x/text v0.39.0
 )
 
 require (
